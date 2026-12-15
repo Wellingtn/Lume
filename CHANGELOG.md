@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.0.1 — 2026-12-14
+
+- A animação de página virando agora também funciona com zoom (se estiver ativada).
+- A virada nunca trava: se a janela estiver coberta ou minimizada, a página vira sem animação.
+- Desenhar logo depois de virar a página não perde mais o primeiro traço.
+
 ## 1.0.0 — 2026-12-14
 
 Primeira versão.

@@ -11,12 +11,19 @@
 
 const EASE = 'cubic-bezier(.42,.05,.28,1)';
 
-function piece(cls, url, bookW, bookH, offX) {
+// A "foto" cobre só a parte do livro que estava na tela: { url, x, y, w, h }
+// em coordenadas do livro (sem zoom). Fora dela fica papel — com zoom essa
+// parte nem aparece na tela.
+function paint(el, photo, offX, offY = 0) {
+  el.style.backgroundImage = `url("${photo.url}")`;
+  el.style.backgroundSize = `${photo.w}px ${photo.h}px`;
+  el.style.backgroundPosition = `${photo.x - offX}px ${photo.y - offY}px`;
+}
+
+function piece(cls, photo, offX) {
   const el = document.createElement('div');
   el.className = cls;
-  el.style.backgroundImage = `url("${url}")`;
-  el.style.backgroundSize = `${bookW}px ${bookH}px`;
-  el.style.backgroundPosition = `${-offX}px 0`;
+  paint(el, photo, offX);
   return el;
 }
 
@@ -24,11 +31,8 @@ function face(side, content) {
   const el = document.createElement('div');
   el.className = `flip-face ${side}`;
   if (content instanceof HTMLCanvasElement) el.appendChild(content);
-  else if (content && content.url) {
-    el.style.backgroundImage = `url("${content.url}")`;
-    el.style.backgroundSize = `${content.bookW}px ${content.bookH}px`;
-    el.style.backgroundPosition = `${-content.offX}px 0`;
-  } else el.classList.add('paper');
+  else if (content && content.photo) paint(el, content.photo, content.offX);
+  else el.classList.add('paper');
   const shade = document.createElement('div');
   shade.className = 'flip-shade';
   el.appendChild(shade);
@@ -37,7 +41,8 @@ function face(side, content) {
 
 /**
  * @param {object} o
- * @param {HTMLElement} o.bookEl   elemento do livro (sem zoom aplicado)
+ * @param {HTMLElement} o.bookEl   elemento do livro (pode estar ampliado com transform: scale)
+ * @param {HTMLElement} [o.viewport] área rolável que recorta o livro (com zoom, só parte dele aparece)
  * @param {number} o.bookW
  * @param {number} o.bookH
  * @param {boolean} o.double
@@ -50,9 +55,20 @@ function face(side, content) {
  */
 export async function flipPage(o) {
   const { bookEl, bookW, bookH, double, dir, duration = 680 } = o;
-  const { x, y, width, height } = bookEl.getBoundingClientRect();
-  const url = await o.capture({ x, y, width, height }).catch(() => null);
+  // Fotografa só o pedaço do livro que está na tela (com zoom, o resto não existe na tela).
+  const br = bookEl.getBoundingClientRect();
+  const vr = o.viewport ? o.viewport.getBoundingClientRect() : br;
+  const vw = o.viewport ? o.viewport.clientWidth : br.width; // sem a barra de rolagem
+  const vh = o.viewport ? o.viewport.clientHeight : br.height;
+  const left = Math.max(br.left, vr.left);
+  const top = Math.max(br.top, vr.top);
+  const right = Math.min(br.right, vr.left + vw);
+  const bottom = Math.min(br.bottom, vr.top + vh);
+  if (right - left < 2 || bottom - top < 2) return o.navigate();
+  const url = await o.capture({ x: left, y: top, width: right - left, height: bottom - top }).catch(() => null);
   if (!url) return o.navigate(); // sem foto: vira sem animação
+  const z = br.width / bookW;
+  const photo = { url, x: (left - br.left) / z, y: (top - br.top) / z, w: (right - left) / z, h: (bottom - top) / z };
   const img = new Image();
   img.src = url;
   await img.decode().catch(() => {});
@@ -63,15 +79,15 @@ export async function flipPage(o) {
 
   // Parte fixa da foto que continua visível até a folha pousar.
   if (double && dir === 'next') {
-    const s = piece('flip-static', url, bookW, bookH, 0);
+    const s = piece('flip-static', photo, 0);
     Object.assign(s.style, { left: '0px', top: '0px', width: half + 'px', height: bookH + 'px' });
     overlay.appendChild(s);
   } else if (double && dir === 'prev') {
-    const s = piece('flip-static', url, bookW, bookH, half);
+    const s = piece('flip-static', photo, half);
     Object.assign(s.style, { left: half + 'px', top: '0px', width: half + 'px', height: bookH + 'px' });
     overlay.appendChild(s);
   } else if (!double && dir === 'prev') {
-    const s = piece('flip-static', url, bookW, bookH, 0);
+    const s = piece('flip-static', photo, 0);
     Object.assign(s.style, { left: '0px', top: '0px', width: bookW + 'px', height: bookH + 'px' });
     overlay.appendChild(s);
   }
@@ -96,7 +112,7 @@ export async function flipPage(o) {
   }
 
   const fresh = o.newFace?.() || null;
-  const old = (offX) => ({ url, bookW, bookH, offX });
+  const old = (offX) => ({ photo, offX });
   let front;
   let back;
   if (dir === 'next') {

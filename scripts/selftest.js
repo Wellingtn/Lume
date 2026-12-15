@@ -155,6 +155,19 @@ module.exports = async function selftest(win, { importFiles }) {
       await js(`__estante.reader.zoomTo(2)`);
       await wait(1500);
       await shot(`14-${fmt}-zoom-minimapa`);
+      // Virada com zoom: a animação tem que acontecer e a página tem que andar.
+      const before = await js(`document.getElementById('page-label').textContent`);
+      js(`__estante.reader.turn('next')`);
+      await wait(400);
+      const overlay = await js(`!!document.querySelector('.flip-overlay')`);
+      await shot(`14b-${fmt}-zoom-virando`);
+      await wait(1300);
+      const after = await js(`document.getElementById('page-label').textContent`);
+      console.log(`[selftest] virada com zoom ${fmt}: animação=${overlay}`, before, '→', after);
+      if (!overlay) errors.push(`${fmt}: sem animação com zoom`);
+      if (before === after) errors.push(`${fmt}: virada com zoom não andou`);
+      await js(`__estante.reader.turn('prev')`);
+      await wait(1300);
       await js(`__estante.reader.zoomTo(1)`);
       await js(`__estante.reader.setDouble(false)`);
       await wait(1200);

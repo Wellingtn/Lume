@@ -1,7 +1,7 @@
 {
   "name": "estante",
   "productName": "Estante",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Leitor de livros PDF e EPUB para Linux, com anotações e virada de página animada.",
   "main": "main.js",
   "scripts": {

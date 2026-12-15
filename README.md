@@ -1,6 +1,6 @@
 <p align="center"><img src="src/assets/logo.svg" width="128" alt="Logo da Estante"></p>
 
-# Estante 1.0
+# Estante 1.0.1
 
 Leitor de livros **PDF** e **EPUB** para Linux, com anotações e página virando.
 

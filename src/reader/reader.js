@@ -266,7 +266,7 @@ export class Reader {
   /* ================================================================ navegação */
 
   get animOn() {
-    return this.prefs.anim && !this.reducedMotion.matches && this.zoom <= 1.001;
+    return this.prefs.anim && !this.reducedMotion.matches;
   }
 
   async turn(dir) {
@@ -282,9 +282,11 @@ export class Reader {
     this.#setCue(null);
     try {
       if (this.animOn) {
-        this.stage.classList.add('no-scroll');
+        // Sem zoom, esconde a rolagem que a folha girando criaria; com zoom ela já existe.
+        if (this.zoom <= 1.001) this.stage.classList.add('no-scroll');
         await flipPage({
           bookEl: this.bookEl,
+          viewport: this.stage,
           bookW: this.geom.bookW,
           bookH: this.geom.bookH,
           double: this.double,
