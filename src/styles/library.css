@@ -1,0 +1,222 @@
+/* A estante: tecido de encadernação com trama sutil. */
+.library {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--percalina);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 30% -10%, rgba(255, 255, 255, .06), transparent 60%);
+}
+
+.shelf-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 36px 48px 8px;
+}
+.shelf-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-3);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+}
+.shelf-head .brand-mark {
+  height: 46px;
+  width: auto;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+}
+.shelf-count { margin: 0; color: var(--linho-fraco); }
+
+.shelf {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 48px 64px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 40px 32px;
+  align-content: start;
+}
+
+/* ---------- o espaço vazio que adiciona livros ---------- */
+.add-slot {
+  aspect-ratio: 2 / 3;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  border-radius: 4px 8px 8px 4px;
+  border: 2px dashed rgba(201, 166, 83, .55);
+  color: var(--dourado-claro);
+  background: rgba(0, 0, 0, .12);
+  transition: background .15s, border-color .15s;
+}
+.add-slot:hover { background: rgba(201, 166, 83, .1); border-color: var(--dourado); }
+.add-slot .plus {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dourado);
+  color: var(--percalina-funda);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, .6);
+}
+.add-slot .plus .svg-ico { width: 30px; height: 30px; stroke-width: 2.2; }
+.add-slot span:last-child { font-weight: 700; }
+
+.empty-note {
+  grid-column: span 2;
+  align-self: center;
+  max-width: 34ch;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--linho-fraco);
+}
+
+/* ---------- livro na estante ---------- */
+.book-card { position: relative; min-width: 0; }
+
+.cover-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 3px 7px 7px 3px;
+  overflow: hidden;
+  background: var(--percalina-clara);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, .35),
+    0 14px 26px -10px rgba(0, 0, 0, .7);
+  transition: transform .18s var(--ease-out), box-shadow .18s var(--ease-out);
+}
+.cover-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, .3), 0 22px 34px -12px rgba(0, 0, 0, .75);
+}
+.cover-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Lombada: dobra da capa dura à esquerda + brilho na borda. */
+.cover-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      rgba(0, 0, 0, .38) 0,
+      rgba(255, 255, 255, .22) 2.2%,
+      rgba(0, 0, 0, .18) 4.5%,
+      rgba(0, 0, 0, 0) 9%),
+    linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, 0) 30%);
+  border-radius: inherit;
+}
+
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18% 14% 18% 18%;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  line-height: 1.25;
+  text-align: left;
+  color: var(--linho);
+  background: linear-gradient(160deg, #35574e, #1c332d);
+  overflow-wrap: anywhere;
+}
+.cover-fallback small { margin-top: 10px; font-family: var(--sans); font-size: var(--step--1); color: var(--linho-fraco); }
+.book-card.preparing .cover-fallback::after {
+  content: 'Preparando capa…';
+  position: absolute;
+  left: 18%;
+  bottom: 9%;
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  color: var(--dourado-claro);
+}
+
+/* Bolinha com 3 pontos no canto superior direito. */
+.kebab {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--linho);
+  background: rgba(23, 41, 37, .78);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 3px 8px rgba(0, 0, 0, .35);
+  backdrop-filter: blur(4px);
+  transition: background .15s, color .15s;
+}
+.kebab:hover, .kebab[aria-expanded=true] { background: var(--dourado); color: var(--percalina-funda); }
+
+.book-meta { padding: 12px 2px 0; }
+.book-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-0);
+  font-weight: 520;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.book-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: var(--step--1);
+  color: var(--linho-fraco);
+}
+.progress {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .12);
+  overflow: hidden;
+}
+.progress > i { display: block; height: 100%; background: var(--dourado); }
+.format { text-transform: uppercase; font-size: 11px; font-weight: 700; color: var(--linho-fraco); }
+
+/* ---------- arrastar e soltar ---------- */
+.drop-veil {
+  position: absolute;
+  inset: 14px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--dourado);
+  border-radius: 14px;
+  background: rgba(23, 41, 37, .82);
+  font-family: var(--serif);
+  font-size: var(--step-2);
+  color: var(--dourado-claro);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+}
+.library.dragging .drop-veil { opacity: 1; }
+
+@media (max-width: 700px) {
+  .shelf-head { padding: 24px 20px 4px; }
+  .shelf { padding: 16px 20px 48px; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 28px 18px; }
+}

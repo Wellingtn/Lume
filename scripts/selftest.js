@@ -1,0 +1,175 @@
+'use strict';
+// Autoteste: roda o app de verdade, importa livros de exemplo, abre, vira página,
+// desenha e tira prints em scripts/shots/. Uso: npm run selftest -- [pdf] [epub]
+const path = require('node:path');
+const fs = require('node:fs');
+
+const SHOTS = path.join(__dirname, 'shots');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+module.exports = async function selftest(win, { importFiles }) {
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const wc = win.webContents;
+  const js = (code) => wc.executeJavaScript(code, true);
+  const shot = async (name) => {
+    const img = await wc.capturePage();
+    fs.writeFileSync(path.join(SHOTS, name + '.png'), img.toPNG());
+    console.log('[selftest] print', name);
+  };
+  const errors = [];
+  wc.on('console-message', (e) => {
+    const { level, message } = e;
+    if (level === 'error' || level === 3) errors.push(message);
+    console.log('[renderer]', message);
+  });
+
+  try {
+    await new Promise((r) => (wc.isLoading() ? wc.once('did-finish-load', r) : r()));
+    await wait(800);
+    const samples = process.argv.filter((a) => /\.(pdf|epub)$/i.test(a));
+    if (samples.length) {
+      await importFiles(samples);
+      await js(`__estante.library.refresh()`);
+      await wait(5000);
+    }
+    await shot('01-estante');
+
+    // Menu de 3 pontos
+    await js(`document.querySelector('.kebab')?.click()`);
+    await wait(300);
+    await shot('02-menu');
+    await js(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))`);
+
+    // Entrada real (mouse/teclado) no PDF: clique na lateral, espaço e caneta.
+    if (await js(`!!__estante.library.books.find(b=>b.format==='pdf')`)) {
+      await js(`(()=>{const b=__estante.library.books.find(b=>b.format==='pdf'); document.getElementById('library-view').hidden=true; return __estante.reader.open(b)})()`);
+      await wait(2000);
+      await js(`__estante.reader.setDouble(false)`);
+      await wait(800);
+      const label = () => js(`document.getElementById('page-label').textContent`);
+      const rect = await js(`(()=>{const r=document.getElementById('book').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}})()`);
+      const click = async (x, y) => {
+        wc.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
+        wc.sendInputEvent({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 });
+      };
+      const p0 = await label();
+      await click(Math.round(rect.x + rect.w * 0.85), Math.round(rect.y + rect.h / 2));
+      await wait(1200);
+      const p1 = await label();
+      wc.sendInputEvent({ type: 'keyDown', keyCode: 'Space' });
+      wc.sendInputEvent({ type: 'char', keyCode: ' ' });
+      wc.sendInputEvent({ type: 'keyUp', keyCode: 'Space' });
+      await wait(1200);
+      const p2 = await label();
+      await click(Math.round(rect.x + rect.w * 0.15), Math.round(rect.y + rect.h / 2));
+      await wait(1200);
+      const p3 = await label();
+      console.log('[selftest] navegação:', JSON.stringify([p0, p1, p2, p3]));
+      if (!(p1 !== p0 && p2 !== p1 && p3 === p1)) errors.push('navegação por clique/espaço não andou como esperado');
+
+      await js(`document.querySelector('.tool[data-tool=pen]').click()`);
+      const y = Math.round(rect.y + rect.h * 0.5);
+      wc.sendInputEvent({ type: 'mouseDown', x: Math.round(rect.x + rect.w * 0.2), y, button: 'left', clickCount: 1 });
+      for (let i = 1; i <= 12; i++) {
+        wc.sendInputEvent({ type: 'mouseMove', x: Math.round(rect.x + rect.w * (0.2 + i * 0.05)), y: y + Math.round(Math.sin(i) * 20), button: 'left', modifiers: ['leftButtonDown'] });
+        await wait(20);
+      }
+      wc.sendInputEvent({ type: 'mouseUp', x: Math.round(rect.x + rect.w * 0.8), y, button: 'left', clickCount: 1 });
+      await wait(300);
+      const strokes = await js(`(()=>{const r=__estante.reader; return r.store.get(r.boxes[0].key).strokes.length})()`);
+      console.log('[selftest] traços desenhados com o mouse:', strokes);
+      if (strokes !== 1) errors.push('caneta com mouse não gravou o traço');
+      await shot('05-pdf-caneta-mouse');
+      wc.sendInputEvent({ type: 'keyDown', keyCode: 'z', modifiers: ['control'] });
+      await wait(200);
+      const afterUndo = await js(`(()=>{const r=__estante.reader; return r.store.get(r.boxes[0].key).strokes.length})()`);
+      if (afterUndo !== 0) errors.push('Ctrl+Z não desfez o traço');
+      await js(`document.querySelector('.tool[data-tool=nav]').click(); __estante.reader.close()`);
+      await wait(800);
+    }
+
+    // Persistência: desenha, avança, volta, fecha e reabre — o desenho tem que continuar lá.
+    for (const fmt of ['pdf', 'epub']) {
+      const has = await js(`!!__estante.library.books.find(b=>b.format==='${fmt}')`);
+      if (!has) continue;
+      const openIt = `(()=>{const b=__estante.library.books.find(b=>b.format==='${fmt}'); document.getElementById('library-view').hidden=true; return __estante.reader.open(b)})()`;
+      await js(openIt);
+      await wait(2000);
+      for (const dbl of [false, true]) {
+        await js(`__estante.reader.setDouble(${dbl})`);
+        await wait(1000);
+        await js(`__estante.reader.turn('next')`);
+        await wait(1300);
+        const key0 = await js(`__estante.reader.boxes[0].key`);
+        await js(`(()=>{const r=__estante.reader,b=r.boxes[0],s=r.store.snapshot([b.key]);
+          r.store.edit(b.key).strokes.push({tool:'pen',color:'#b3261e',width:0.006,points:[[0.2,0.4],[0.6,0.45]]}); r.store.commit(s);})()`);
+        for (const d of ['next', 'next', 'prev', 'prev']) {
+          await js(`__estante.reader.turn('${d}')`);
+          await wait(1300);
+        }
+        const back = await js(`(()=>{const r=__estante.reader; return {key:r.boxes[0].key, n:r.store.get(r.boxes[0].key).strokes.length}})()`);
+        console.log(`[selftest] persistência ${fmt} ${dbl ? 'duas' : 'uma'}:`, key0, '→', JSON.stringify(back));
+        if (back.n < 1) errors.push(`${fmt}/${dbl ? 'duas' : 'uma'}: desenho sumiu ao voltar para a página`);
+      }
+      await js(`__estante.reader.close()`);
+      await wait(800);
+      await js(openIt);
+      await wait(2500);
+      const n = await js(`Object.keys(__estante.reader.store.pages).length`);
+      const vis = await js(`__estante.reader.boxes.map(b=>__estante.reader.store.get(b.key).strokes.length)`);
+      console.log(`[selftest] reaberto ${fmt}: páginas com anotação=${n}, traços visíveis=${JSON.stringify(vis)}`);
+      if (!vis.some((x) => x > 0)) errors.push(`${fmt}: desenho sumiu ao reabrir o livro`);
+      await js(`__estante.reader.close()`);
+      await wait(800);
+    }
+
+    for (const fmt of ['pdf', 'epub']) {
+      const has = await js(`!!__estante.library.books.find(b=>b.format==='${fmt}')`);
+      if (!has) continue;
+      await js(`(()=>{const b=__estante.library.books.find(b=>b.format==='${fmt}'); document.getElementById('library-view').hidden=true; return __estante.reader.open(b)})()`);
+      await wait(2500);
+      await js(`__estante.reader.setDouble(true)`);
+      await wait(1500);
+      await shot(`10-${fmt}-duas-paginas`);
+
+      // virada animada: print no meio da animação
+      js(`__estante.reader.turn('next')`);
+      await wait(420);
+      await shot(`11-${fmt}-virando`);
+      await wait(1200);
+      await shot(`12-${fmt}-depois`);
+
+      // desenho + marca-texto + post-it via API interna
+      await js(`(async()=>{
+        const r=__estante.reader; const b=r.boxes[r.boxes.length-1];
+        const s=r.store.snapshot([b.key]);
+        r.store.edit(b.key).strokes.push({tool:'pen',color:'#b3261e',width:0.006,points:[[0.15,0.3],[0.3,0.35],[0.5,0.3],[0.7,0.38]]});
+        r.store.edit(b.key).strokes.push({tool:'highlighter',color:'#ffe14d',width:0.03,points:[[0.12,0.2],[0.8,0.2]]});
+        r.store.edit(b.key).strokes.push({tool:'line',color:'#1f5fae',width:0.004,points:[[0.12,0.25],[0.8,0.25]]});
+        r.store.edit(b.key).notes.push({id:'t1',x:0.5,y:0.55,w:0.3,h:0.2,color:'#fde68a',text:'Rever este trecho'});
+        r.store.commit(s);
+      })()`);
+      await wait(400);
+      await shot(`13-${fmt}-anotacoes`);
+
+      await js(`__estante.reader.zoomTo(2)`);
+      await wait(1500);
+      await shot(`14-${fmt}-zoom-minimapa`);
+      await js(`__estante.reader.zoomTo(1)`);
+      await js(`__estante.reader.setDouble(false)`);
+      await wait(1200);
+      js(`__estante.reader.turn('prev')`);
+      await wait(380);
+      await shot(`15-${fmt}-uma-pagina-voltando`);
+      await wait(1200);
+      await js(`__estante.reader.close()`);
+      await wait(800);
+    }
+    await shot('20-estante-final');
+  } catch (err) {
+    console.error('[selftest] falhou', err);
+    errors.push(String(err));
+  }
+  console.log('[selftest] erros:', errors.length ? errors : 'nenhum');
+  setTimeout(() => process.exit(errors.length ? 1 : 0), 200);
+};

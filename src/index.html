@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline' blob:; img-src 'self' blob: data:; font-src 'self' blob: data:; frame-src 'self' blob: about:; worker-src 'self' blob:; connect-src 'self' blob: data:">
+  <title>Estante</title>
+  <link rel="icon" href="./assets/icons/64x64.png">
+  <link rel="stylesheet" href="./styles/fonts.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/library.css">
+  <link rel="stylesheet" href="./styles/reader.css">
+</head>
+<body>
+  <!-- ===================== Estante ===================== -->
+  <section id="library-view" class="view library" aria-label="Estante">
+    <header class="shelf-head">
+      <h1><img class="brand-mark" src="./assets/logo-mark.svg" alt="">Estante</h1>
+      <p class="shelf-count" id="shelf-count"></p>
+    </header>
+    <main class="shelf" id="shelf"></main>
+    <div class="drop-veil" id="drop-veil" aria-hidden="true">
+      <p>Solte para colocar na estante</p>
+    </div>
+  </section>
+
+  <!-- ===================== Leitor ===================== -->
+  <section id="reader-view" class="view reader" aria-label="Leitor" hidden>
+    <header class="reader-bar">
+      <button class="bar-btn back" id="btn-back" title="Voltar para a estante (Esc)">
+        <span class="ico" data-icon="back"></span><img class="brand-mark" src="./assets/logo-mark.svg" alt=""><span>Estante</span>
+      </button>
+      <h2 class="reader-title" id="reader-title"></h2>
+
+      <div class="bar-group" role="group" aria-label="Páginas visíveis">
+        <button class="bar-btn seg" id="btn-single" title="Uma página (D)" aria-pressed="false"><span class="ico" data-icon="page1"></span></button>
+        <button class="bar-btn seg" id="btn-double" title="Duas páginas (D)" aria-pressed="false"><span class="ico" data-icon="page2"></span></button>
+      </div>
+
+      <div class="bar-group zoom" role="group" aria-label="Zoom">
+        <button class="bar-btn" id="btn-zoom-out" title="Diminuir zoom (−)"><span class="ico" data-icon="minus"></span></button>
+        <button class="bar-btn zoom-value" id="btn-zoom-reset" title="Voltar para 100% (0)">100%</button>
+        <button class="bar-btn" id="btn-zoom-in" title="Aumentar zoom (+)"><span class="ico" data-icon="plus"></span></button>
+      </div>
+
+      <label class="switch" title="Animação de página virando">
+        <input type="checkbox" id="chk-anim">
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+        <span>Animação</span>
+      </label>
+
+      <button class="bar-btn" id="btn-full" title="Tela cheia (F11)"><span class="ico" data-icon="expand"></span></button>
+    </header>
+
+    <aside class="tray" id="tray" aria-label="Ferramentas">
+      <div class="tray-group" role="radiogroup" aria-label="Ferramenta">
+        <button class="tool" data-tool="nav" title="Navegar — clique na direita avança, na esquerda volta (V)"><span class="ico" data-icon="hand"></span></button>
+        <button class="tool" data-tool="pen" title="Caneta (P)"><span class="ico" data-icon="pen"></span></button>
+        <button class="tool" data-tool="highlighter" title="Marca-texto (H)"><span class="ico" data-icon="highlighter"></span></button>
+        <button class="tool" data-tool="line" title="Riscar em linha reta (L)"><span class="ico" data-icon="strike"></span></button>
+        <button class="tool" data-tool="eraser" title="Borracha — apaga o traço tocado (E)"><span class="ico" data-icon="eraser"></span></button>
+        <button class="tool" data-tool="note" title="Post-it — clique na página para colar (N)"><span class="ico" data-icon="note"></span></button>
+      </div>
+      <div class="tray-group swatches" id="swatches" aria-label="Cor"></div>
+      <div class="tray-group sizes" id="sizes" aria-label="Espessura"></div>
+      <div class="tray-group">
+        <button class="tool" id="btn-undo" title="Desfazer (Ctrl+Z)"><span class="ico" data-icon="undo"></span></button>
+        <button class="tool" id="btn-redo" title="Refazer (Ctrl+Y)"><span class="ico" data-icon="redo"></span></button>
+        <button class="tool" id="btn-restore" title="Restaurar o que foi limpo nesta página"><span class="ico" data-icon="restore"></span></button>
+        <button class="tool danger" id="btn-clear" title="Limpar anotações desta página"><span class="ico" data-icon="trash"></span></button>
+      </div>
+    </aside>
+
+    <div class="stage" id="stage">
+      <div class="sizer" id="sizer">
+        <div class="book-frame" id="book-frame">
+          <div class="book" id="book"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="minimap" id="minimap" hidden>
+      <canvas id="minimap-canvas"></canvas>
+      <div class="minimap-view" id="minimap-view"></div>
+    </div>
+
+    <div class="loading" id="reader-loading" hidden><p>Abrindo livro…</p></div>
+
+    <footer class="reader-foot">
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição no livro">
+      <p class="page-label" id="page-label"></p>
+    </footer>
+  </section>
+
+  <div id="popover-layer"></div>
+  <dialog id="modal" class="modal"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../node_modules/jszip/dist/jszip.min.js"></script>
+  <script src="../node_modules/epubjs/dist/epub.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

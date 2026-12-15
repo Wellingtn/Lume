@@ -1,0 +1,281 @@
+'use strict';
+const { app, BrowserWindow, ipcMain, dialog, protocol, net, Menu, nativeImage } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const fsp = require('node:fs/promises');
+const crypto = require('node:crypto');
+const { pathToFileURL } = require('node:url');
+
+app.setName('Estante');
+
+const APP_DIR = __dirname;
+const DATA_DIR = process.env.ESTANTE_DATA || path.join(app.getPath('appData'), 'Estante');
+const BOOKS_DIR = path.join(DATA_DIR, 'books');
+const COVERS_DIR = path.join(DATA_DIR, 'covers');
+const NOTES_DIR = path.join(DATA_DIR, 'notes');
+const LIBRARY_FILE = path.join(DATA_DIR, 'library.json');
+const SUPPORTED = new Set(['.pdf', '.epub']);
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'app',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true },
+  },
+]);
+
+/* ---------------- persistência ---------------- */
+
+function ensureDirs() {
+  for (const d of [DATA_DIR, BOOKS_DIR, COVERS_DIR, NOTES_DIR]) fs.mkdirSync(d, { recursive: true });
+}
+
+function readLibrary() {
+  try {
+    return JSON.parse(fs.readFileSync(LIBRARY_FILE, 'utf8'));
+  } catch {
+    return [];
+  }
+}
+
+async function writeJSON(file, data) {
+  const tmp = file + '.tmp';
+  await fsp.writeFile(tmp, JSON.stringify(data, null, 2));
+  await fsp.rename(tmp, file);
+}
+
+let library = [];
+const saveLibrary = () => writeJSON(LIBRARY_FILE, library);
+const findBook = (id) => library.find((b) => b.id === id);
+
+function withCoverUrl(b) {
+  return { ...b, coverUrl: b.cover ? `app://estante/data/covers/${b.cover}?v=${b.coverVersion || 0}` : null };
+}
+
+async function importFiles(paths) {
+  const added = [];
+  for (const src of paths) {
+    const ext = path.extname(src).toLowerCase();
+    if (!SUPPORTED.has(ext)) continue;
+    const id = crypto.randomUUID();
+    const file = id + ext;
+    await fsp.copyFile(src, path.join(BOOKS_DIR, file));
+    const entry = {
+      id,
+      title: path.basename(src, ext).replace(/[_]+/g, ' ').trim(),
+      author: '',
+      format: ext.slice(1),
+      file,
+      cover: null,
+      coverCustom: false,
+      coverVersion: 0,
+      addedAt: Date.now(),
+      lastOpened: 0,
+      progress: 0,
+    };
+    library.unshift(entry);
+    added.push(entry);
+  }
+  if (added.length) await saveLibrary();
+  return added.map(withCoverUrl);
+}
+
+function dataUrlToBuffer(dataUrl) {
+  const m = /^data:image\/\w+;base64,(.+)$/.exec(dataUrl || '');
+  return m ? Buffer.from(m[1], 'base64') : null;
+}
+
+/* ---------------- protocolo app:// ---------------- */
+// app://estante/src/...           -> arquivos da interface
+// app://estante/node_modules/...  -> bibliotecas (pdf.js, epub.js, fontes)
+// app://estante/data/books|covers -> dados do usuário
+
+function resolveRequest(url) {
+  const { pathname } = new URL(url);
+  const rel = decodeURIComponent(pathname).replace(/^\/+/, '');
+  let base;
+  let sub;
+  if (rel.startsWith('data/')) {
+    base = DATA_DIR;
+    sub = rel.slice(5);
+    if (!/^(books|covers)\//.test(sub)) return null;
+  } else if (rel.startsWith('src/') || rel.startsWith('node_modules/')) {
+    base = APP_DIR;
+    sub = rel;
+  } else {
+    return null;
+  }
+  const full = path.normalize(path.join(base, sub));
+  if (!full.startsWith(base + path.sep)) return null;
+  return full;
+}
+
+/* ---------------- janela ---------------- */
+
+let win;
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1320,
+    height: 860,
+    minWidth: 760,
+    minHeight: 520,
+    backgroundColor: '#213A34',
+    title: 'Estante',
+    icon: path.join(APP_DIR, 'src', 'assets', 'icons', '512x512.png'),
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(APP_DIR, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: false,
+    },
+  });
+  Menu.setApplicationMenu(null);
+  win.loadURL('app://estante/src/index.html');
+
+  // Abrir links externos fora do app nunca: o leitor é offline.
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e, url) => {
+    if (!url.startsWith('app://estante/')) e.preventDefault();
+  });
+  win.webContents.on('before-input-event', (e, input) => {
+    if (input.type === 'keyDown' && input.key === 'F12') win.webContents.toggleDevTools();
+    if (input.type === 'keyDown' && input.key === 'F11') win.setFullScreen(!win.isFullScreen());
+  });
+}
+
+/* ---------------- IPC ---------------- */
+
+function registerIpc() {
+  ipcMain.handle('library:list', () =>
+    [...library].sort((a, b) => (b.lastOpened || b.addedAt) - (a.lastOpened || a.addedAt)).map(withCoverUrl)
+  );
+
+  ipcMain.handle('library:pick', async () => {
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Adicionar livros',
+      buttonLabel: 'Adicionar',
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Livros (PDF, EPUB)', extensions: ['pdf', 'epub'] }],
+    });
+    if (r.canceled) return [];
+    return importFiles(r.filePaths);
+  });
+
+  ipcMain.handle('library:import', (_e, paths) => importFiles(Array.isArray(paths) ? paths : []));
+
+  ipcMain.handle('library:update', async (_e, id, patch) => {
+    const b = findBook(id);
+    if (!b) return null;
+    const allowed = ['title', 'author', 'progress', 'lastOpened'];
+    for (const k of allowed) if (k in patch) b[k] = patch[k];
+    await saveLibrary();
+    return withCoverUrl(b);
+  });
+
+  // Capa gerada a partir do próprio livro (dataURL vindo do renderer).
+  ipcMain.handle('library:setGeneratedCover', async (_e, id, dataUrl, { force = false } = {}) => {
+    const b = findBook(id);
+    const buf = dataUrlToBuffer(dataUrl);
+    if (!b || !buf) return null;
+    if (b.coverCustom && !force) return withCoverUrl(b);
+    b.cover = id + '.jpg';
+    b.coverCustom = false;
+    b.coverVersion = (b.coverVersion || 0) + 1;
+    await fsp.writeFile(path.join(COVERS_DIR, b.cover), buf);
+    await saveLibrary();
+    return withCoverUrl(b);
+  });
+
+  // Capa escolhida pelo usuário a partir de uma imagem.
+  ipcMain.handle('library:pickCover', async (_e, id) => {
+    const b = findBook(id);
+    if (!b) return null;
+    const r = await dialog.showOpenDialog(win, {
+      title: 'Escolher nova capa',
+      buttonLabel: 'Usar como capa',
+      properties: ['openFile'],
+      filters: [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }],
+    });
+    if (r.canceled || !r.filePaths[0]) return withCoverUrl(b);
+    const img = nativeImage.createFromPath(r.filePaths[0]);
+    if (img.isEmpty()) throw new Error('Não foi possível abrir essa imagem. Escolha um PNG, JPG ou WEBP.');
+    const size = img.getSize();
+    const scaled = size.width > 900 ? img.resize({ width: 900, quality: 'best' }) : img;
+    b.cover = id + '.jpg';
+    b.coverCustom = true;
+    b.coverVersion = (b.coverVersion || 0) + 1;
+    await fsp.writeFile(path.join(COVERS_DIR, b.cover), scaled.toJPEG(90));
+    await saveLibrary();
+    return withCoverUrl(b);
+  });
+
+  ipcMain.handle('library:delete', async (_e, id) => {
+    const b = findBook(id);
+    if (!b) return false;
+    library = library.filter((x) => x.id !== id);
+    await saveLibrary();
+    await Promise.allSettled([
+      fsp.rm(path.join(BOOKS_DIR, b.file), { force: true }),
+      b.cover ? fsp.rm(path.join(COVERS_DIR, b.cover), { force: true }) : null,
+      fsp.rm(path.join(NOTES_DIR, id + '.json'), { force: true }),
+    ]);
+    return true;
+  });
+
+  ipcMain.handle('notes:get', async (_e, id) => {
+    try {
+      return JSON.parse(await fsp.readFile(path.join(NOTES_DIR, id + '.json'), 'utf8'));
+    } catch {
+      return null;
+    }
+  });
+
+  ipcMain.handle('notes:save', async (_e, id, data) => {
+    if (!findBook(id)) return false;
+    await writeJSON(path.join(NOTES_DIR, id + '.json'), data);
+    return true;
+  });
+
+  // Foto de um trecho da janela: usada para a animação da página virando.
+  ipcMain.handle('window:capture', async (_e, rect) => {
+    const r = {
+      x: Math.max(0, Math.round(rect.x)),
+      y: Math.max(0, Math.round(rect.y)),
+      width: Math.max(1, Math.round(rect.width)),
+      height: Math.max(1, Math.round(rect.height)),
+    };
+    // Com a janela coberta/minimizada o Chromium pode não pintar: não espera para sempre.
+    const img = await Promise.race([win.webContents.capturePage(r), new Promise((res) => setTimeout(() => res(null), 1200))]);
+    if (!img || img.isEmpty()) return null;
+    return 'data:image/jpeg;base64,' + img.toJPEG(92).toString('base64');
+  });
+
+  ipcMain.handle('window:fullscreen', (_e, on) => {
+    win.setFullScreen(typeof on === 'boolean' ? on : !win.isFullScreen());
+    return win.isFullScreen();
+  });
+}
+
+/* ---------------- início ---------------- */
+
+app.whenReady().then(() => {
+  ensureDirs();
+  library = readLibrary();
+
+  protocol.handle('app', (req) => {
+    const file = resolveRequest(req.url);
+    if (!file) return new Response('Não encontrado', { status: 404 });
+    return net.fetch(pathToFileURL(file).toString());
+  });
+
+  registerIpc();
+  createWindow();
+
+  if (process.argv.includes('--selftest')) {
+    require('./scripts/selftest.js')(win, { DATA_DIR, importFiles });
+  }
+});
+
+app.on('window-all-closed', () => app.quit());
