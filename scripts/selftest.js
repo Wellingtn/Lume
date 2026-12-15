@@ -4,7 +4,7 @@
 const path = require('node:path');
 const fs = require('node:fs');
 
-const SHOTS = path.join(__dirname, 'shots');
+const SHOTS = process.env.ESTANTE_SHOTS || path.join(__dirname, 'shots');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 module.exports = async function selftest(win, { importFiles }) {

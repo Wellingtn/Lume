@@ -4,7 +4,33 @@
 
 Leitor de livros **PDF** e **EPUB** para Linux, com anotações e página virando.
 
-## Rodar
+## Instalar (Ubuntu, Debian, Pop!_OS, Mint)
+
+Gere o instalador (veja abaixo) e instale o `.deb`:
+
+```bash
+sudo apt install ./dist/estante_1.0.1_amd64.deb
+```
+
+Depois é só abrir **Estante** no menu de aplicativos. Para remover: `sudo apt remove estante`.
+
+Sem instalar nada (qualquer distro): torne o AppImage executável e abra.
+
+```bash
+chmod +x dist/Estante-1.0.1.AppImage
+./dist/Estante-1.0.1.AppImage
+```
+
+## Gerar os instaladores
+
+```bash
+npm run dist       # gera dist/estante_<versão>_amd64.deb e dist/Estante-<versão>.AppImage
+npm run dist:deb   # só o .deb
+```
+
+Para uma versão nova, mude `"version"` no `package.json` antes de gerar.
+
+## Rodar a partir do código
 
 ```bash
 npm install
@@ -36,7 +62,8 @@ Ficam em `~/.config/Estante/` (cópia dos livros, capas, anotações).
 
 ## Teste automático
 ```bash
-npm run selftest -- caminho/livro.pdf caminho/livro.epub
+python3 scripts/gerar-exemplos.py /tmp/exemplos   # cria um PDF e um EPUB de teste
+npm run selftest -- /tmp/exemplos/livro-teste.pdf /tmp/exemplos/conto-teste.epub
 ```
 Abre o app, vira páginas, desenha e salva prints em `scripts/shots/`. Use `ESTANTE_DATA=/outra/pasta` para não mexer na sua estante.
 

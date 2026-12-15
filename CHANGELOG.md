@@ -5,6 +5,7 @@
 - A animação de página virando agora também funciona com zoom (se estiver ativada).
 - A virada nunca trava: se a janela estiver coberta ou minimizada, a página vira sem animação.
 - Desenhar logo depois de virar a página não perde mais o primeiro traço.
+- Instaladores: `.deb` (Ubuntu/Debian) e AppImage, gerados com `npm run dist`.
 
 ## 1.0.0 — 2026-12-14
 

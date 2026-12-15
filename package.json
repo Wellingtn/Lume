@@ -6,7 +6,9 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "selftest": "electron . --selftest"
+    "selftest": "electron . --selftest",
+    "dist": "electron-builder --linux deb AppImage",
+    "dist:deb": "electron-builder --linux deb"
   },
   "license": "MIT",
   "dependencies": {
@@ -17,7 +19,49 @@
     "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
-    "electron": "^38.8.6"
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0"
   },
-  "desktopName": "estante.desktop"
+  "desktopName": "estante.desktop",
+  "author": {
+    "name": "Estante",
+    "email": "estante@localhost"
+  },
+  "homepage": "https://localhost/estante",
+  "build": {
+    "appId": "app.estante.leitor",
+    "productName": "Estante",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "scripts/selftest.js",
+      "package.json"
+    ],
+    "linux": {
+      "icon": "src/assets/icons",
+      "category": "Office",
+      "executableName": "estante",
+      "synopsis": "Leitor de livros PDF e EPUB",
+      "description": "Leitor de livros PDF e EPUB com anotações e página virando.",
+      "maintainer": "Estante <estante@localhost>",
+      "desktop": {
+        "entry": {
+          "Name": "Estante",
+          "StartupWMClass": "Estante",
+          "Keywords": "livro;pdf;epub;leitor;ebook;"
+        }
+      },
+      "mimeTypes": [
+        "application/pdf",
+        "application/epub+zip"
+      ]
+    },
+    "deb": {
+      "packageCategory": "text"
+    }
+  }
 }
