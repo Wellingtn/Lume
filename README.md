@@ -4,12 +4,14 @@
 
 Leitor de livros **PDF** e **EPUB** para Linux, com anotações e página virando.
 
+**[⬇ Baixar a última versão (.deb e AppImage)](https://github.com/Wellingtn/estante/releases/latest)**
+
 ## Instalar (Ubuntu, Debian, Pop!_OS, Mint)
 
-Gere o instalador (veja abaixo) e instale o `.deb`:
+Baixe o `.deb` na [página de releases](https://github.com/Wellingtn/estante/releases/latest) (ou gere você mesmo, veja abaixo) e instale:
 
 ```bash
-sudo apt install ./dist/estante_1.0.1_amd64.deb
+sudo apt install ./estante_1.0.1_amd64.deb
 ```
 
 Depois é só abrir **Estante** no menu de aplicativos. Para remover: `sudo apt remove estante`.
@@ -17,8 +19,8 @@ Depois é só abrir **Estante** no menu de aplicativos. Para remover: `sudo apt 
 Sem instalar nada (qualquer distro): torne o AppImage executável e abra.
 
 ```bash
-chmod +x dist/Estante-1.0.1.AppImage
-./dist/Estante-1.0.1.AppImage
+chmod +x Estante-1.0.1.AppImage
+./Estante-1.0.1.AppImage
 ```
 
 ## Gerar os instaladores
