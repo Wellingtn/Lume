@@ -4,9 +4,17 @@
 
 Leitor de livros **PDF** e **EPUB** para Linux, com anotações e página virando.
 
-**[⬇ Baixar a última versão (.deb e AppImage)](https://github.com/Wellingtn/estante/releases/latest)**
+**[⬇ Baixar a última versão (Windows, .deb e AppImage)](https://github.com/Wellingtn/estante/releases/latest)**
 
-## Instalar (Ubuntu, Debian, Pop!_OS, Mint)
+## Instalar no Windows
+
+Na [página de releases](https://github.com/Wellingtn/estante/releases/latest), baixe:
+- `Estante-Setup-<versão>.exe` — instalador (cria atalho no menu Iniciar e na área de trabalho);
+- ou `Estante-<versão>-portatil.exe` — abre direto, sem instalar.
+
+O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem assinatura digital paga: clique em **Mais informações → Executar assim mesmo**.
+
+## Instalar no Linux (Ubuntu, Debian, Pop!_OS, Mint)
 
 Baixe o `.deb` na [página de releases](https://github.com/Wellingtn/estante/releases/latest) (ou gere você mesmo, veja abaixo) e instale:
 
@@ -31,6 +39,15 @@ npm run dist:deb   # só o .deb
 ```
 
 Para uma versão nova, mude `"version"` no `package.json` antes de gerar.
+
+### Pelo GitHub (recomendado)
+O workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) gera tudo em máquinas do GitHub (Windows de verdade para o `.exe`) e anexa na release:
+
+```bash
+git tag v1.0.2 && git push origin v1.0.2
+```
+
+Ou rode à mão em **Actions → Release → Run workflow**, informando uma tag que já existe.
 
 ## Rodar a partir do código
 

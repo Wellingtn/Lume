@@ -6,6 +6,7 @@
 - A virada nunca trava: se a janela estiver coberta ou minimizada, a página vira sem animação.
 - Desenhar logo depois de virar a página não perde mais o primeiro traço.
 - Instaladores: `.deb` (Ubuntu/Debian) e AppImage, gerados com `npm run dist`.
+- Versão para Windows (instalador e portátil), gerada pelo GitHub Actions.
 
 ## 1.0.0 — 2026-12-14
 

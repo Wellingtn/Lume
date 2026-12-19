@@ -8,7 +8,8 @@
     "start": "electron .",
     "selftest": "electron . --selftest",
     "dist": "electron-builder --linux deb AppImage",
-    "dist:deb": "electron-builder --linux deb"
+    "dist:deb": "electron-builder --linux deb",
+    "dist:win": "electron-builder --win nsis portable --x64"
   },
   "license": "MIT",
   "dependencies": {
@@ -62,6 +63,41 @@
     },
     "deb": {
       "packageCategory": "text"
+    },
+    "win": {
+      "icon": "src/assets/icons/512x512.png",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "fileAssociations": [
+        {
+          "ext": "pdf",
+          "name": "Livro PDF",
+          "role": "Viewer"
+        },
+        {
+          "ext": "epub",
+          "name": "Livro EPUB",
+          "role": "Viewer"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Estante",
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046",
+      "artifactName": "Estante-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Estante-${version}-portatil.exe"
     }
   }
 }

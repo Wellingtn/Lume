@@ -1,0 +1,60 @@
+# Gera os instaladores e anexa na release do GitHub.
+#
+# - Ao enviar uma tag vX.Y.Z (git push origin vX.Y.Z), cria a release e anexa
+#   o instalador de Windows, a versão portátil, o .deb e o AppImage.
+# - Também dá para rodar à mão em Actions → "Release" → "Run workflow",
+#   informando a tag de uma release que já existe.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag da release (ex.: v1.0.1)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win nsis portable --x64
+            files: dist/*.exe
+          - os: ubuntu-latest
+            target: --linux deb AppImage
+            files: dist/*.deb dist/*.AppImage
+    runs-on: ${{ matrix.os }}
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      # Na execução manual usa o branch escolhido (o código da tag v1.0.1 ainda
+      # não tinha a configuração de Windows); com tag, usa a própria tag.
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Gerar instaladores
+        run: npx electron-builder ${{ matrix.target }} --publish never
+
+      - name: Criar a release (se ainda não existir)
+        shell: bash
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "Estante ${TAG#v}" --generate-notes || true
+
+      - name: Anexar arquivos na release
+        shell: bash
+        run: gh release upload "$TAG" ${{ matrix.files }} --clobber
