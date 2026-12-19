@@ -2,7 +2,7 @@
 
 # Estante 1.0.1
 
-Leitor de livros **PDF** e **EPUB** para Linux, com anotações e página virando.
+Leitor de livros **PDF** e **EPUB** para Windows e Linux, com anotações e página virando.
 
 **[⬇ Baixar a última versão (Windows, .deb e AppImage)](https://github.com/Wellingtn/estante/releases/latest)**
 
