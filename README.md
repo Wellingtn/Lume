@@ -1,6 +1,6 @@
 <p align="center"><img src="src/assets/logo.svg" width="128" alt="Logo do Lume"></p>
 
-# Lume 1.1.0
+# Lume 1.2.0
 
 Leitor de livros **PDF** e **EPUB** para Windows e Linux, com anotações e página virando.
 
@@ -19,7 +19,7 @@ O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem a
 Baixe o `.deb` na [página de releases](https://github.com/Wellingtn/estante/releases/latest) (ou gere você mesmo, veja abaixo) e instale:
 
 ```bash
-sudo apt install ./lume_1.1.0_amd64.deb
+sudo apt install ./lume_1.2.0_amd64.deb
 ```
 
 Depois é só abrir **Lume** no menu de aplicativos. Para remover: `sudo apt remove lume`.
@@ -27,8 +27,8 @@ Depois é só abrir **Lume** no menu de aplicativos. Para remover: `sudo apt rem
 Sem instalar nada (qualquer distro): torne o AppImage executável e abra.
 
 ```bash
-chmod +x Lume-1.1.0.AppImage
-./Lume-1.1.0.AppImage
+chmod +x Lume-1.2.0.AppImage
+./Lume-1.2.0.AppImage
 ```
 
 ## Gerar os instaladores

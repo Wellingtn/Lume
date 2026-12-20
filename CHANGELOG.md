@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## Não lançado
+## 1.2.0 — 2026-12-20
 
 - **Leitura**: página nova com tempo total de leitura e tempo médio por página em destaque, metas (minutos por dia, livros no ano), sequência de dias, últimos 14 dias, gráfico de ritmo (minutos × páginas, comparado a um leitor típico) e números por livro.
 - **Meta por livro**: terminar até uma data; o card mostra se está no ritmo e quanto ler por dia.
