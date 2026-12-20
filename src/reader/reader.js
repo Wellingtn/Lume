@@ -119,7 +119,8 @@ export class Reader {
   #geometry() {
     // Tamanho externo: as barras de rolagem do zoom não podem mudar o layout.
     const availW = Math.max(200, this.stage.offsetWidth - 96);
-    const availH = Math.max(200, this.stage.offsetHeight - 52);
+    // 26 em cima, 90 embaixo: espaço da barra de ferramentas flutuante.
+    const availH = Math.max(200, this.stage.offsetHeight - 116);
     const a = this.adapter.pageAspect();
     const cols = this.double ? 2 : 1;
     let pageH = availH;
@@ -378,6 +379,7 @@ export class Reader {
     if (!this.adapter) return;
     const seek = $('seek');
     if (document.activeElement !== seek || !this.seeking) seek.value = String(Math.round(this.adapter.progress() * 1000));
+    seek.style.setProperty('--fill-to', Number(seek.value) / 10 + '%');
     $('page-label').textContent = this.adapter.label();
     seek.disabled = this.adapter.kind === 'epub' && !this.adapter.locationsReady;
   }
@@ -796,6 +798,7 @@ export class Reader {
     const seek = $('seek');
     seek.addEventListener('input', () => {
       this.seeking = true;
+      seek.style.setProperty('--fill-to', Number(seek.value) / 10 + '%');
       $('page-label').textContent = this.adapter.label(Number(seek.value) / 1000);
     });
     seek.addEventListener('change', async () => {

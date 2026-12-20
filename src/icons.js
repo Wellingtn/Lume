@@ -16,18 +16,31 @@ const P = {
   redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
   restore: '<path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/>',
-  dots: '<circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none"/>',
+  dots: '<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   rename: '<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   sun: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   lamp: '<path d="M8.5 3.5h7L19 11H5z"/><path d="M12 11v8.5M8 20.5h8"/><path d="M9.5 14.5l-1 1.5M14.5 14.5l1 1.5" opacity=".55"/>',
   focus: '<rect x="8.5" y="7" width="7" height="10" rx="1"/><path d="M3.5 8.5v-4h4M20.5 8.5v-4h-4M3.5 15.5v4h4M20.5 15.5v4h-4"/>',
+  theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  reading: '<path d="M12 6.5C9.6 5 6.6 4.6 3.5 5.2v13.3c3.1-.6 6.1-.2 8.5 1.3 2.4-1.5 5.4-1.9 8.5-1.3V5.2C17.4 4.6 14.4 5 12 6.5z"/><path d="M12 6.5v13.3"/>',
+  books: '<path d="M4 5h4v14H4zM10 5h4v14h-4zM16.5 5.5l3.5 1-3 13-3.5-1z"/>',
+  fresh: '<path d="M6.5 4H18v16H6.5A1.5 1.5 0 015 18.5v-13A1.5 1.5 0 016.5 4z"/><path d="M5 17.5A1.5 1.5 0 016.5 16H18"/>',
+  done: '<circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.3 2.3 4.7-4.9"/>',
+  doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
+  zoomIn: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8 11h6M11 8v6"/>',
+  zoomOut: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8 11h6"/>',
+  turn: '<path d="M12 6c-2.5-1.6-5.5-2-8-1.4V19c2.5-.6 5.5-.2 8 1.4"/><path d="M12 6c1.6-1 3.5-1.6 5.5-1.6L20 9v10.4c-2.5-.6-5.5-.2-8 1.4"/><path d="M17.5 4.4V9H20"/>',
+  pointer: '<path d="M6 3.5l12 7.2-5.2 1.3 3.1 6.2-2.4 1.2-3.1-6.3L6.5 17z"/>',
+  more: '<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 006.5 23H20v-5"/>',
 };
 
 export function icon(name, size = 20) {
-  return `<svg class="svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
+  return `<svg class="svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
 }
 
 export function hydrateIcons(root = document) {

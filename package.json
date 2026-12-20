@@ -1,20 +1,19 @@
 {
-  "name": "estante",
-  "productName": "Estante",
-  "version": "1.0.1",
-  "description": "Leitor de livros PDF e EPUB para Linux, com anotações e virada de página animada.",
+  "name": "lume",
+  "productName": "Lume",
+  "version": "1.1.0",
+  "description": "Leitor de livros PDF e EPUB para Linux e Windows, com anotações e virada de página animada.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "selftest": "electron . --selftest",
+    "selftest": "electron . --ozone-platform=x11 --selftest",
     "dist": "electron-builder --linux deb AppImage",
     "dist:deb": "electron-builder --linux deb",
     "dist:win": "electron-builder --win nsis portable --x64"
   },
   "license": "MIT",
   "dependencies": {
-    "@fontsource-variable/literata": "^5.3.1",
-    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "epubjs": "^0.3.93",
     "jszip": "^3.10.2",
     "pdfjs-dist": "^6.5.438"
@@ -23,15 +22,15 @@
     "electron": "^38.8.6",
     "electron-builder": "^26.18.0"
   },
-  "desktopName": "estante.desktop",
+  "desktopName": "lume.desktop",
   "author": {
-    "name": "Estante",
-    "email": "estante@localhost"
+    "name": "Lume",
+    "email": "lume@localhost"
   },
-  "homepage": "https://localhost/estante",
+  "homepage": "https://github.com/Wellingtn/estante",
   "build": {
-    "appId": "app.estante.leitor",
-    "productName": "Estante",
+    "appId": "app.lume.leitor",
+    "productName": "Lume",
     "directories": {
       "output": "dist"
     },
@@ -45,14 +44,14 @@
     "linux": {
       "icon": "src/assets/icons",
       "category": "Office",
-      "executableName": "estante",
+      "executableName": "lume",
       "synopsis": "Leitor de livros PDF e EPUB",
       "description": "Leitor de livros PDF e EPUB com anotações e página virando.",
-      "maintainer": "Estante <estante@localhost>",
+      "maintainer": "Lume <lume@localhost>",
       "desktop": {
         "entry": {
-          "Name": "Estante",
-          "StartupWMClass": "Estante",
+          "Name": "Lume",
+          "StartupWMClass": "Lume",
           "Keywords": "livro;pdf;epub;leitor;ebook;"
         }
       },
@@ -89,15 +88,15 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Estante",
+      "shortcutName": "Lume",
       "installerLanguages": [
         "pt_BR"
       ],
       "language": "1046",
-      "artifactName": "Estante-Setup-${version}.exe"
+      "artifactName": "Lume-Setup-${version}.exe"
     },
     "portable": {
-      "artifactName": "Estante-${version}-portatil.exe"
+      "artifactName": "Lume-${version}-portatil.exe"
     }
   }
 }

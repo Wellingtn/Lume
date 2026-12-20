@@ -249,10 +249,23 @@ export class EpubAdapter {
     });
     this.rendition.themes.default({
       html: { background: 'transparent !important' },
-      body: { color: '#24231f !important', background: 'transparent !important', 'line-height': '1.55 !important' },
-      a: { color: '#2c5a4f !important' },
-      '::selection': { background: 'rgba(201,166,83,.35)' },
+      body: { background: 'transparent !important', 'line-height': '1.55 !important' },
     });
+    // Texto claro ou escuro conforme a aparência do app (modo escuro: página escura).
+    this.rendition.themes.register('claro', {
+      body: { color: '#1d1d1f !important' },
+      a: { color: '#0066cc !important' },
+      '::selection': { background: 'rgba(0,113,227,.25)' },
+    });
+    this.rendition.themes.register('escuro', {
+      body: { color: '#e5e5ea !important' },
+      a: { color: '#4ea1ff !important' },
+      '::selection': { background: 'rgba(10,132,255,.35)' },
+    });
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    const pick = () => this.rendition?.themes.select(dark.matches ? 'escuro' : 'claro');
+    pick();
+    dark.onchange = pick;
     // O mouse dentro do iframe não chega à janela: repassa a posição (o abajur segue).
     this.rendition.hooks.content.register((contents) => {
       const doc = contents.document;

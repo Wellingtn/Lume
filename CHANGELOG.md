@@ -1,6 +1,13 @@
 # Histórico de versões
 
-## Próxima versão
+## 1.1.0 — 2026-12-20
+
+- **Novo nome: Lume**, com um ícone novo, minimalista (livro aberto em linha).
+- **Visual novo**, mais próximo dos apps da Apple: fundo claro, fonte do sistema, azul só no que é clicável.
+  - Biblioteca com barra lateral (Lendo agora, Tudo, Não iniciados, Concluídos, PDF, EPUB), busca, ordem e "Continuar lendo".
+  - Leitor sem moldura: barra leve em cima e ferramentas numa barra flutuante embaixo.
+- **Modo escuro**: segue o sistema, ou escolha em Aparência. No EPUB a página também fica escura.
+- Quem já usava o app continua com os mesmos livros e anotações.
 
 - Botão **Luz** no leitor, para ler à noite com pouca luz:
   - **Leitura focada**: a tela toda escurece e um círculo de luz quente, como um abajur, segue o mouse. Tamanho e intensidade do escuro ficam na lateral (atalhos `A`, `[` e `]`).

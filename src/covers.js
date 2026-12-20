@@ -60,9 +60,9 @@ async function epubCover(buf) {
   }
 }
 
-/** Capa desenhada quando o livro não tem uma: percalina com o título em Literata. */
+/** Capa desenhada quando o livro não tem uma: cor sólida e o título em negrito. */
 export async function drawnCover(title, author) {
-  await document.fonts.load('600 40px Literata').catch(() => {});
+  await document.fonts.load('700 40px Inter').catch(() => {});
   const W = COVER_W;
   const H = Math.round(W * 1.5);
   const c = document.createElement('canvas');
@@ -70,39 +70,32 @@ export async function drawnCover(title, author) {
   c.height = H;
   const ctx = c.getContext('2d');
   const hue = [...title].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 360, 7);
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, `hsl(${hue} 32% 30%)`);
-  g.addColorStop(1, `hsl(${hue} 34% 17%)`);
-  ctx.fillStyle = g;
+  ctx.fillStyle = `hsl(${hue} 38% 36%)`;
   ctx.fillRect(0, 0, W, H);
-  // filete dourado
-  ctx.strokeStyle = 'rgba(201,166,83,.75)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(36, 36, W - 72, H - 72);
 
-  ctx.fillStyle = '#efe9da';
-  ctx.font = '600 44px Literata, Georgia, serif';
+  const pad = 44;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 46px Inter, system-ui, sans-serif';
   const words = title.split(/\s+/);
   const lines = [];
   let line = '';
   for (const w of words) {
     const t = line ? line + ' ' + w : w;
-    if (ctx.measureText(t).width > W - 130 && line) {
+    if (ctx.measureText(t).width > W - pad * 2 && line) {
       lines.push(line);
       line = w;
     } else line = t;
   }
   if (line) lines.push(line);
-  const shown = lines.slice(0, 6);
-  let y = H * 0.32;
-  for (const l of shown) {
-    ctx.fillText(l, 66, y);
-    y += 56;
+  let y = pad + 46;
+  for (const l of lines.slice(0, 7)) {
+    ctx.fillText(l, pad, y);
+    y += 54;
   }
   if (author) {
-    ctx.fillStyle = 'rgba(239,233,218,.7)';
-    ctx.font = '400 26px Literata, Georgia, serif';
-    ctx.fillText(author.slice(0, 40), 66, H - 90);
+    ctx.fillStyle = 'rgba(255,255,255,.8)';
+    ctx.font = '500 24px Inter, system-ui, sans-serif';
+    ctx.fillText(author.slice(0, 40), pad, H - pad);
   }
   return toJpeg(c);
 }

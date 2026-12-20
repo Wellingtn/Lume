@@ -224,6 +224,21 @@ module.exports = async function selftest(win, { importFiles }) {
       await wait(800);
     }
     await shot('20-estante-final');
+
+    // Modo escuro: biblioteca e EPUB com página escura.
+    await js(`window.estante.setTheme('dark')`);
+    await wait(600);
+    const dark = await js(`matchMedia('(prefers-color-scheme: dark)').matches`);
+    if (!dark) errors.push('modo escuro não ligou');
+    await shot('21-escuro-biblioteca');
+    if (await js(`!!__estante.library.books.find(b=>b.format==='epub')`)) {
+      await js(`(()=>{const b=__estante.library.books.find(b=>b.format==='epub'); document.getElementById('library-view').hidden=true; return __estante.reader.open(b)})()`);
+      await wait(2500);
+      await shot('22-escuro-leitor-epub');
+      await js(`__estante.reader.close()`);
+      await wait(600);
+    }
+    await js(`window.estante.setTheme(localStorage.getItem('lume.theme') || 'system')`);
   } catch (err) {
     console.error('[selftest] falhou', err);
     errors.push(String(err));

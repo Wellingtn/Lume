@@ -41,7 +41,7 @@ export function popover(anchor, items) {
     b.setAttribute('role', it.checked == null ? 'menuitem' : 'menuitemradio');
     if (it.checked != null) b.setAttribute('aria-checked', String(it.checked));
     if (it.danger) b.className = 'danger';
-    b.innerHTML = `${icon(it.icon, 18)}<span class="txt"><span></span></span>`;
+    b.innerHTML = `${it.icon ? icon(it.icon, 18) : ''}<span class="txt"><span></span></span>`;
     b.querySelector('.txt span').textContent = it.label;
     if (it.hint) {
       const small = document.createElement('small');

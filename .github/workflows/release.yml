@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "Estante ${TAG#v}" --generate-notes || true
+            gh release create "$TAG" --title "Lume ${TAG#v}" --generate-notes || true
 
       - name: Anexar arquivos na release
         shell: bash

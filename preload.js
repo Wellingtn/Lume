@@ -15,4 +15,5 @@ contextBridge.exposeInMainWorld('estante', {
   // Recebe { x, y, width, height } simples: um DOMRect chega vazio pela ponte.
   capture: (r) => ipcRenderer.invoke('window:capture', { x: r.x, y: r.y, width: r.width, height: r.height }),
   fullscreen: (on) => ipcRenderer.invoke('window:fullscreen', on),
+  setTheme: (mode) => ipcRenderer.invoke('theme:set', mode),
 });

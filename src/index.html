@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self' blob: data:; script-src 'self'; style-src 'self' 'unsafe-inline' blob:; img-src 'self' blob: data:; font-src 'self' blob: data:; frame-src 'self' blob: about:; worker-src 'self' blob:; connect-src 'self' blob: data:">
-  <title>Estante</title>
+  <title>Lume</title>
   <link rel="icon" href="./assets/icons/64x64.png">
   <link rel="stylesheet" href="./styles/fonts.css">
   <link rel="stylesheet" href="./styles/base.css">
@@ -12,68 +12,87 @@
   <link rel="stylesheet" href="./styles/reader.css">
 </head>
 <body>
-  <!-- ===================== Estante ===================== -->
-  <section id="library-view" class="view library" aria-label="Estante">
-    <header class="shelf-head">
-      <h1><img class="brand-mark" src="./assets/logo-mark.svg" alt="">Estante</h1>
-      <p class="shelf-count" id="shelf-count"></p>
-    </header>
-    <main class="shelf" id="shelf"></main>
+  <!-- ===================== Biblioteca ===================== -->
+  <section id="library-view" class="view library" aria-label="Biblioteca">
+    <aside class="side">
+      <div class="brand"><img class="brand-mark" src="./assets/logo-mark.svg" alt="">Lume</div>
+      <nav id="side-nav" aria-label="Filtros da biblioteca"></nav>
+      <button class="side-item side-foot" id="btn-theme" aria-haspopup="menu" aria-expanded="false" title="Aparência: clara, escura ou igual ao sistema"><span class="ico" data-icon="theme"></span><span class="side-label">Aparência</span></button>
+    </aside>
+    <main class="lib-main">
+      <header class="lib-head">
+        <h1 id="lib-title">Tudo</h1>
+        <label class="search">
+          <span class="ico" data-icon="search"></span>
+          <input type="search" id="search" placeholder="Buscar" aria-label="Buscar por título ou autor" autocomplete="off">
+        </label>
+        <button class="tb-btn" id="btn-sort" aria-haspopup="menu" aria-expanded="false" title="Ordenar"><span id="sort-label">Recentes</span><span class="ico" data-icon="chevron"></span></button>
+        <button class="tb-btn icon-only" id="btn-add" title="Adicionar livros PDF ou EPUB" aria-label="Adicionar livros"><span class="ico" data-icon="plus"></span></button>
+      </header>
+      <div class="lib-scroll" id="lib-scroll">
+        <section class="lib-sec" id="continue" aria-labelledby="continue-title" hidden>
+          <h2 id="continue-title">Continuar lendo</h2>
+          <div class="continue-row" id="continue-row"></div>
+        </section>
+        <section class="lib-sec" aria-labelledby="grid-title">
+          <h2 id="grid-title">Todos os livros</h2>
+          <div class="grid" id="shelf"></div>
+        </section>
+      </div>
+    </main>
     <div class="drop-veil" id="drop-veil" aria-hidden="true">
-      <p>Solte para colocar na estante</p>
+      <p>Solte para adicionar à biblioteca</p>
     </div>
   </section>
 
   <!-- ===================== Leitor ===================== -->
   <section id="reader-view" class="view reader" aria-label="Leitor" hidden>
     <header class="reader-bar">
-      <button class="bar-btn back" id="btn-back" title="Voltar para a estante (Esc)">
-        <span class="ico" data-icon="back"></span><img class="brand-mark" src="./assets/logo-mark.svg" alt=""><span>Estante</span>
-      </button>
+      <div class="bar-side">
+        <button class="bar-link" id="btn-back" title="Voltar para a biblioteca (Esc)">
+          <span class="ico" data-icon="back"></span><span>Biblioteca</span>
+        </button>
+      </div>
       <h2 class="reader-title" id="reader-title"></h2>
-
-      <div class="bar-group" role="group" aria-label="Páginas visíveis">
-        <button class="bar-btn seg" id="btn-single" title="Uma página (D)" aria-pressed="false"><span class="ico" data-icon="page1"></span></button>
-        <button class="bar-btn seg" id="btn-double" title="Duas páginas (D)" aria-pressed="false"><span class="ico" data-icon="page2"></span></button>
+      <div class="bar-side end">
+        <div class="seg" role="group" aria-label="Páginas visíveis">
+          <button class="seg-btn" id="btn-single" title="Uma página (D)" aria-label="Uma página" aria-pressed="false"><span class="ico" data-icon="page1"></span></button>
+          <button class="seg-btn" id="btn-double" title="Duas páginas (D)" aria-label="Duas páginas" aria-pressed="false"><span class="ico" data-icon="page2"></span></button>
+        </div>
+        <div class="bar-group" role="group" aria-label="Zoom">
+          <button class="bar-btn" id="btn-zoom-out" title="Diminuir zoom (−)" aria-label="Diminuir zoom"><span class="ico" data-icon="zoomOut"></span></button>
+          <button class="bar-btn zoom-value" id="btn-zoom-reset" title="Voltar para 100% (0)">100%</button>
+          <button class="bar-btn" id="btn-zoom-in" title="Aumentar zoom (+)" aria-label="Aumentar zoom"><span class="ico" data-icon="zoomIn"></span></button>
+        </div>
+        <label class="bar-btn icon-toggle" title="Animação de página virando">
+          <input type="checkbox" id="chk-anim" aria-label="Animação de página virando">
+          <span class="ico" data-icon="turn"></span>
+        </label>
+        <button class="bar-btn light" id="btn-light" title="Luz da leitura: abajur (A) ou foco no livro (F)" aria-label="Luz da leitura" aria-haspopup="menu" aria-expanded="false">
+          <span class="ico" data-icon="lamp"></span>
+        </button>
+        <button class="bar-btn" id="btn-full" title="Tela cheia (F11)" aria-label="Tela cheia"><span class="ico" data-icon="expand"></span></button>
       </div>
-
-      <div class="bar-group zoom" role="group" aria-label="Zoom">
-        <button class="bar-btn" id="btn-zoom-out" title="Diminuir zoom (−)"><span class="ico" data-icon="minus"></span></button>
-        <button class="bar-btn zoom-value" id="btn-zoom-reset" title="Voltar para 100% (0)">100%</button>
-        <button class="bar-btn" id="btn-zoom-in" title="Aumentar zoom (+)"><span class="ico" data-icon="plus"></span></button>
-      </div>
-
-      <label class="switch" title="Animação de página virando">
-        <input type="checkbox" id="chk-anim">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        <span>Animação</span>
-      </label>
-
-      <button class="bar-btn light" id="btn-light" title="Luz da leitura: abajur (A) ou foco no livro (F)" aria-haspopup="menu" aria-expanded="false">
-        <span class="ico" data-icon="lamp"></span><span>Luz</span>
-      </button>
-
-      <button class="bar-btn" id="btn-full" title="Tela cheia (F11)"><span class="ico" data-icon="expand"></span></button>
     </header>
 
-    <aside class="tray" id="tray" aria-label="Ferramentas">
-      <div class="tray-group" role="radiogroup" aria-label="Ferramenta">
-        <button class="tool" data-tool="nav" title="Navegar — clique na direita avança, na esquerda volta (V)"><span class="ico" data-icon="hand"></span></button>
-        <button class="tool" data-tool="pen" title="Caneta (P)"><span class="ico" data-icon="pen"></span></button>
-        <button class="tool" data-tool="highlighter" title="Marca-texto (H)"><span class="ico" data-icon="highlighter"></span></button>
-        <button class="tool" data-tool="line" title="Riscar em linha reta (L)"><span class="ico" data-icon="strike"></span></button>
-        <button class="tool" data-tool="eraser" title="Borracha — apaga o traço tocado (E)"><span class="ico" data-icon="eraser"></span></button>
-        <button class="tool" data-tool="note" title="Post-it — clique na página para colar (N)"><span class="ico" data-icon="note"></span></button>
+    <div class="dock" id="tray" role="toolbar" aria-label="Ferramentas">
+      <div class="dock-group" role="radiogroup" aria-label="Ferramenta">
+        <button class="tool" data-tool="nav" title="Navegar — clique na direita avança, na esquerda volta (V)" aria-label="Navegar"><span class="ico" data-icon="pointer"></span></button>
+        <button class="tool" data-tool="pen" title="Caneta (P)" aria-label="Caneta"><span class="ico" data-icon="pen"></span></button>
+        <button class="tool" data-tool="highlighter" title="Marca-texto (H)" aria-label="Marca-texto"><span class="ico" data-icon="highlighter"></span></button>
+        <button class="tool" data-tool="line" title="Riscar em linha reta (L)" aria-label="Riscar"><span class="ico" data-icon="strike"></span></button>
+        <button class="tool" data-tool="eraser" title="Borracha — apaga o traço tocado (E)" aria-label="Borracha"><span class="ico" data-icon="eraser"></span></button>
+        <button class="tool" data-tool="note" title="Nota — clique na página para colar (N)" aria-label="Nota"><span class="ico" data-icon="note"></span></button>
       </div>
-      <div class="tray-group swatches" id="swatches" aria-label="Cor"></div>
-      <div class="tray-group sizes" id="sizes" aria-label="Espessura"></div>
-      <div class="tray-group">
-        <button class="tool" id="btn-undo" title="Desfazer (Ctrl+Z)"><span class="ico" data-icon="undo"></span></button>
-        <button class="tool" id="btn-redo" title="Refazer (Ctrl+Y)"><span class="ico" data-icon="redo"></span></button>
-        <button class="tool" id="btn-restore" title="Restaurar o que foi limpo nesta página"><span class="ico" data-icon="restore"></span></button>
-        <button class="tool danger" id="btn-clear" title="Limpar anotações desta página"><span class="ico" data-icon="trash"></span></button>
+      <div class="dock-group swatches" id="swatches" aria-label="Cor"></div>
+      <div class="dock-group sizes" id="sizes" aria-label="Espessura"></div>
+      <div class="dock-group">
+        <button class="tool" id="btn-undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><span class="ico" data-icon="undo"></span></button>
+        <button class="tool" id="btn-redo" title="Refazer (Ctrl+Y)" aria-label="Refazer"><span class="ico" data-icon="redo"></span></button>
+        <button class="tool" id="btn-restore" title="Restaurar o que foi limpo nesta página" aria-label="Restaurar"><span class="ico" data-icon="restore"></span></button>
+        <button class="tool danger" id="btn-clear" title="Limpar anotações desta página" aria-label="Limpar página"><span class="ico" data-icon="trash"></span></button>
       </div>
-    </aside>
+    </div>
 
     <div class="stage" id="stage">
       <div class="sizer" id="sizer">

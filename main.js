@@ -1,15 +1,23 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, protocol, net, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, protocol, net, Menu, nativeImage, nativeTheme } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 
-app.setName('Estante');
+app.setName('Lume');
 
+// O app se chamava Estante: quem já tem livros lá continua na mesma pasta.
 const APP_DIR = __dirname;
-const DATA_DIR = process.env.ESTANTE_DATA || path.join(app.getPath('appData'), 'Estante');
+const USER_DIR = (() => {
+  const base = app.getPath('appData');
+  const lume = path.join(base, 'Lume');
+  const legacy = path.join(base, 'Estante');
+  return !fs.existsSync(lume) && fs.existsSync(legacy) ? legacy : lume;
+})();
+app.setPath('userData', USER_DIR);
+const DATA_DIR = process.env.ESTANTE_DATA || USER_DIR;
 const BOOKS_DIR = path.join(DATA_DIR, 'books');
 const COVERS_DIR = path.join(DATA_DIR, 'covers');
 const NOTES_DIR = path.join(DATA_DIR, 'notes');
@@ -119,8 +127,8 @@ function createWindow() {
     height: 860,
     minWidth: 760,
     minHeight: 520,
-    backgroundColor: '#213A34',
-    title: 'Estante',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1E1E1E' : '#FFFFFF',
+    title: 'Lume',
     icon: path.join(APP_DIR, 'src', 'assets', 'icons', '512x512.png'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -250,6 +258,12 @@ function registerIpc() {
     const img = await Promise.race([win.webContents.capturePage(r), new Promise((res) => setTimeout(() => res(null), 1200))]);
     if (!img || img.isEmpty()) return null;
     return 'data:image/jpeg;base64,' + img.toJPEG(92).toString('base64');
+  });
+
+  // Aparência: 'system' (segue o sistema), 'light' ou 'dark'.
+  ipcMain.handle('theme:set', (_e, mode) => {
+    nativeTheme.themeSource = ['light', 'dark'].includes(mode) ? mode : 'system';
+    win?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#1E1E1E' : '#FFFFFF');
   });
 
   ipcMain.handle('window:fullscreen', (_e, on) => {

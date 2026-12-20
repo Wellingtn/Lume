@@ -1,6 +1,6 @@
-<p align="center"><img src="src/assets/logo.svg" width="128" alt="Logo da Estante"></p>
+<p align="center"><img src="src/assets/logo.svg" width="128" alt="Logo do Lume"></p>
 
-# Estante 1.0.1
+# Lume 1.1.0
 
 Leitor de livros **PDF** e **EPUB** para Windows e Linux, com anotações e página virando.
 
@@ -9,8 +9,8 @@ Leitor de livros **PDF** e **EPUB** para Windows e Linux, com anotações e pág
 ## Instalar no Windows
 
 Na [página de releases](https://github.com/Wellingtn/estante/releases/latest), baixe:
-- `Estante-Setup-<versão>.exe` — instalador (cria atalho no menu Iniciar e na área de trabalho);
-- ou `Estante-<versão>-portatil.exe` — abre direto, sem instalar.
+- `Lume-Setup-<versão>.exe` — instalador (cria atalho no menu Iniciar e na área de trabalho);
+- ou `Lume-<versão>-portatil.exe` — abre direto, sem instalar.
 
 O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem assinatura digital paga: clique em **Mais informações → Executar assim mesmo**.
 
@@ -19,22 +19,22 @@ O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem a
 Baixe o `.deb` na [página de releases](https://github.com/Wellingtn/estante/releases/latest) (ou gere você mesmo, veja abaixo) e instale:
 
 ```bash
-sudo apt install ./estante_1.0.1_amd64.deb
+sudo apt install ./lume_1.1.0_amd64.deb
 ```
 
-Depois é só abrir **Estante** no menu de aplicativos. Para remover: `sudo apt remove estante`.
+Depois é só abrir **Lume** no menu de aplicativos. Para remover: `sudo apt remove lume`.
 
 Sem instalar nada (qualquer distro): torne o AppImage executável e abra.
 
 ```bash
-chmod +x Estante-1.0.1.AppImage
-./Estante-1.0.1.AppImage
+chmod +x Lume-1.1.0.AppImage
+./Lume-1.1.0.AppImage
 ```
 
 ## Gerar os instaladores
 
 ```bash
-npm run dist       # gera dist/estante_<versão>_amd64.deb e dist/Estante-<versão>.AppImage
+npm run dist       # gera dist/lume_<versão>_amd64.deb e dist/Lume-<versão>.AppImage
 npm run dist:deb   # só o .deb
 ```
 
@@ -58,10 +58,12 @@ npm start
 
 Precisa de Node 18 ou mais novo. Para colocar no menu de aplicativos, com o logo: `./scripts/instalar-atalho.sh`.
 
-## Estante
-- **+** adiciona livros (ou arraste os arquivos para a janela).
-- A bolinha com 3 pontos em cada capa abre: mudar capa, usar capa original, renomear, excluir.
-- Clique na capa para ler.
+## Biblioteca
+- **+** no topo (ou `Ctrl+O`) adiciona livros; também dá para arrastar os arquivos para a janela.
+- A barra lateral filtra: Lendo agora, Tudo, Não iniciados, Concluídos, PDF, EPUB.
+- Busca por título ou autor (`Ctrl+F`) e ordem por Recentes, Título ou Autor.
+- Passe o mouse numa capa (ou clique com o botão direito) para o menu: mudar capa, usar capa original, renomear, excluir.
+- **Aparência**, no pé da barra lateral: Automática (igual ao sistema), Clara ou Escura.
 
 ## Leitor
 | Ação | Como |
@@ -69,24 +71,24 @@ Precisa de Node 18 ou mais novo. Para colocar no menu de aplicativos, com o logo
 | Avançar / voltar | clique na metade direita / esquerda do livro, `Espaço` / `Shift+Espaço`, setas, rolagem do mouse |
 | Uma ou duas páginas | botões no topo ou `D` |
 | Zoom | `+` `−` `0`, `Ctrl`+rolagem; com zoom aparece o minimapa (clique/arraste nele para mover) |
-| Ferramentas | Navegar `V`, Caneta `P`, Marca-texto `H`, Riscar `L`, Borracha `E`, Post-it `N` |
+| Ferramentas | Navegar `V`, Caneta `P`, Marca-texto `H`, Riscar `L`, Borracha `E`, Nota `N` |
 | Histórico | Desfazer `Ctrl+Z`, Refazer `Ctrl+Y`, Restaurar (traz de volta o que foi limpo), Limpar página |
 | Leitura focada (abajur) | botão **Luz** ou `A`: a tela escurece e só um círculo de luz segue o mouse; tamanho (`[` `]`) e escuro ajustáveis na lateral |
 | Foco no livro | botão **Luz** ou `F`: o resto da tela fica desfocado e apagado, só o livro fica iluminado |
 | Tela cheia | `F11` |
-| Voltar à estante | `Esc` |
+| Voltar à biblioteca | `Esc` |
 
-A animação da página pode ser desligada no topo (e fica desligada se o sistema pedir menos movimento).
+A animação da página liga e desliga pelo ícone de livro virando no topo (e fica desligada se o sistema pedir menos movimento).
 
 ## Dados
-Ficam em `~/.config/Estante/` (cópia dos livros, capas, anotações).
+Ficam em `~/.config/Lume/` (quem usava a versão com o nome Estante continua em `~/.config/Estante/`, sem perder nada) (cópia dos livros, capas, anotações).
 
 ## Teste automático
 ```bash
 python3 scripts/gerar-exemplos.py /tmp/exemplos   # cria um PDF e um EPUB de teste
 npm run selftest -- /tmp/exemplos/livro-teste.pdf /tmp/exemplos/conto-teste.epub
 ```
-Abre o app, vira páginas, desenha e salva prints em `scripts/shots/`. Use `ESTANTE_DATA=/outra/pasta` para não mexer na sua estante.
+Abre o app, vira páginas, desenha e salva prints em `scripts/shots/`. Use `ESTANTE_DATA=/outra/pasta` para não mexer na sua biblioteca.
 
 Logo: [src/assets/logo.svg](src/assets/logo.svg) (ícone) e [src/assets/logo-mark.svg](src/assets/logo-mark.svg) (só o livro); PNGs de 16 a 512 px em `src/assets/icons/`.
 

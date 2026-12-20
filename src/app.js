@@ -1,5 +1,7 @@
 import { hydrateIcons } from './icons.js';
-import { Library } from './library.js';
+import { Library, THEME_KEY } from './library.js';
+
+window.estante.setTheme(localStorage.getItem(THEME_KEY) || 'system');
 import { Reader } from './reader/reader.js';
 
 hydrateIcons();

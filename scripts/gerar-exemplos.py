@@ -47,7 +47,7 @@ for i in range(1, N + 1):
                     b"/Resources << /Font << /F1 %d 0 R /F2 %d 0 R >> >> >>" % (root, cid, font, fontb)))
 objs[root - 1] = b"<< /Type /Pages /Kids [%s] /Count %d >>" % (b" ".join(b"%d 0 R" % k for k in kids), N)
 cat = add(b"<< /Type /Catalog /Pages %d 0 R >>" % root)
-info = add(b"<< /Title (Livro de Teste em PDF) /Author (Estante) >>")
+info = add(b"<< /Title (Livro de Teste em PDF) /Author (Lume) >>")
 data = b"%PDF-1.4\n"
 offs = []
 for n, o in enumerate(objs, 1):
@@ -85,7 +85,7 @@ with zipfile.ZipFile(os.path.join(out, "conto-teste.epub"), "w") as z:
                '<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" '
                'unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
                '<dc:identifier id="uid">teste-1</dc:identifier><dc:title>Conto de Teste em EPUB</dc:title>'
-               '<dc:creator>Estante</dc:creator><dc:language>pt-BR</dc:language>'
+               '<dc:creator>Lume</dc:creator><dc:language>pt-BR</dc:language>'
                '<meta property="dcterms:modified">2026-12-14T00:00:00Z</meta></metadata>'
                f'<manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>{manifest}</manifest>'
                f'<spine>{spine}</spine></package>')
