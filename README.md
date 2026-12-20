@@ -65,6 +65,18 @@ Precisa de Node 18 ou mais novo. Para colocar no menu de aplicativos, com o logo
 - Passe o mouse numa capa (ou clique com o botão direito) para o menu: mudar capa, usar capa original, renomear, excluir.
 - **Aparência**, no pé da barra lateral: Automática (igual ao sistema), Clara ou Escura.
 
+## Leitura e metas
+**Leitura**, no topo da barra lateral, mostra quanto você lê:
+- Em destaque, o **tempo total de leitura** e o **tempo médio por página**.
+- Metas: minutos por dia (com sequência de dias cumpridos) e livros no ano. Mude em **Ajustar metas**.
+- Últimos 14 dias em barras, com média diária, páginas por dia e dias de leitura.
+- **Seu ritmo**: cada dia é um ponto (minutos × páginas); o ponto grande é a sua média e o losango é um leitor típico (referência de cerca de 250 palavras por minuto, não uma pesquisa).
+- Por livro: tempo, média por dia, páginas por dia, tempo por página e meta.
+
+Meta de um livro: menu da capa → **Definir meta…** (terminar até uma data). O card mostra se está no ritmo e quanto ler por dia.
+
+Enquanto você lê, a meta de hoje aparece só como uma barrinha no canto do rodapé. O tempo só conta com a janela em foco e alguma atividade nos últimos 3 minutos; páginas contam ao avançar.
+
 ## Leitor
 | Ação | Como |
 |---|---|
@@ -81,14 +93,14 @@ Precisa de Node 18 ou mais novo. Para colocar no menu de aplicativos, com o logo
 A animação da página liga e desliga pelo ícone de livro virando no topo (e fica desligada se o sistema pedir menos movimento).
 
 ## Dados
-Ficam em `~/.config/Lume/` (quem usava a versão com o nome Estante continua em `~/.config/Estante/`, sem perder nada) (cópia dos livros, capas, anotações).
+Ficam em `~/.config/Lume/` (quem usava a versão com o nome Estante continua em `~/.config/Estante/`, sem perder nada) (cópia dos livros, capas, anotações e `stats.json` com o tempo de leitura e as metas). Tudo fica no seu computador.
 
 ## Teste automático
 ```bash
 python3 scripts/gerar-exemplos.py /tmp/exemplos   # cria um PDF e um EPUB de teste
 npm run selftest -- /tmp/exemplos/livro-teste.pdf /tmp/exemplos/conto-teste.epub
 ```
-Abre o app, vira páginas, desenha e salva prints em `scripts/shots/`. Use `ESTANTE_DATA=/outra/pasta` para não mexer na sua biblioteca.
+Abre o app, vira páginas, desenha e salva prints em `scripts/shots/`. Use `ESTANTE_DATA=/outra/pasta` para não mexer na sua biblioteca (o teste também usa um perfil próprio, sem as suas preferências). `ESTANTE_TEST_ONLY=leitura` roda só a parte de leitura e metas, sem simular o mouse.
 
 Logo: [src/assets/logo.svg](src/assets/logo.svg) (ícone) e [src/assets/logo-mark.svg](src/assets/logo-mark.svg) (só o livro); PNGs de 16 a 512 px em `src/assets/icons/`.
 

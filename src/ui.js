@@ -144,3 +144,44 @@ export function promptDialog({ title, value = '', confirm }) {
     return () => input.value.trim();
   });
 }
+
+/**
+ * Formulário curto. fields: [{ name, label, type, value, min, max, step, suffix }]
+ * extra: { label, value } — botão à esquerda (ex.: remover); devolve { action: value }.
+ * Devolve os valores por nome, ou null se cancelar.
+ */
+export function formDialog({ title, body, fields, confirm, extra }) {
+  let picked = null;
+  return showModal((form) => {
+    form.append(el('h3', {}, title));
+    if (body) form.append(el('p', {}, body));
+    const inputs = {};
+    for (const f of fields) {
+      const row = el('label', { className: 'field' });
+      row.append(el('span', { className: 'field-label' }, f.label));
+      const box = el('span', { className: 'field-box' });
+      const input = el('input', { type: f.type || 'text', value: f.value ?? '', required: true, name: f.name });
+      for (const k of ['min', 'max', 'step']) if (f[k] != null) input[k] = f[k];
+      box.append(input);
+      if (f.suffix) box.append(el('span', { className: 'field-suffix' }, f.suffix));
+      row.append(box);
+      form.append(row);
+      inputs[f.name] = input;
+    }
+    const actions = el('div', { className: 'actions' });
+    if (extra) {
+      const x = el('button', { className: 'btn quiet danger-text', type: 'button' }, extra.label);
+      x.addEventListener('click', () => {
+        picked = { action: extra.value };
+        form.closest('dialog').close('ok');
+      });
+      actions.append(x, el('span', { className: 'spacer' }));
+    }
+    const cancel = el('button', { className: 'btn quiet', value: 'cancel', type: 'button' }, 'Cancelar');
+    cancel.addEventListener('click', () => form.closest('dialog').close('cancel'));
+    actions.append(cancel, el('button', { className: 'btn primary', value: 'ok' }, confirm));
+    form.append(actions);
+    setTimeout(() => Object.values(inputs)[0]?.focus());
+    return () => picked || Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value]));
+  });
+}

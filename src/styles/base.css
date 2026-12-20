@@ -206,3 +206,23 @@ button {
   .popover { animation: none; }
   .toast { transition: opacity .2s; }
 }
+
+/* ---------- formulário curto ---------- */
+.modal .field { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 12px; }
+.modal .field-label { color: var(--text); }
+.modal .field-box { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.modal .field input {
+  width: 150px;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.modal .field input[type=number] { width: 80px; text-align: right; }
+.modal .field input:focus { outline: 3px solid rgba(0, 113, 227, .35); border-color: var(--blue); }
+.modal .field + .actions { margin-top: 20px; }
+.modal .actions .spacer { flex: 1; }
+.btn.danger-text { color: var(--red); min-width: 0; box-shadow: none; padding-left: 4px; padding-right: 4px; }

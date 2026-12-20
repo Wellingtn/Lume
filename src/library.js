@@ -1,5 +1,7 @@
 import { icon } from './icons.js';
-import { popover, confirmDialog, promptDialog, toast } from './ui.js';
+import { popover, confirmDialog, promptDialog, formDialog, toast } from './ui.js';
+import { renderStats, bookGoalStatus } from './stats.js';
+import { today } from './reader/tracker.js';
 import { extractCover } from './covers.js';
 
 const api = window.estante;
@@ -18,6 +20,7 @@ const FORMATS = [
   { id: 'pdf', label: 'PDF', icon: 'doc', test: (b) => b.format === 'pdf' },
   { id: 'epub', label: 'EPUB', icon: 'doc', test: (b) => b.format === 'epub' },
 ];
+const STATS = { id: 'stats', label: 'Leitura', icon: 'chart', test: () => false };
 const SORTS = [
   { id: 'recent', label: 'Recentes', cmp: (a, b) => (b.lastOpened || b.addedAt || 0) - (a.lastOpened || a.addedAt || 0) },
   { id: 'title', label: 'Título', cmp: (a, b) => a.title.localeCompare(b.title, 'pt-BR') },
@@ -113,8 +116,17 @@ export class Library {
   render() {
     const all = this.books;
     const groups = [...FILTERS, ...FORMATS];
-    const current = groups.find((f) => f.id === this.filter) || FILTERS[1];
     this.#renderSide(groups);
+    const isStats = this.filter === 'stats';
+    this.view.classList.toggle('show-stats', isStats);
+    document.getElementById('stats-view').hidden = !isStats;
+    document.getElementById('books-view').hidden = isStats;
+    if (isStats) {
+      document.getElementById('lib-title').textContent = 'Leitura';
+      this.#renderStats();
+      return;
+    }
+    const current = groups.find((f) => f.id === this.filter) || FILTERS[1];
 
     document.getElementById('lib-title').textContent = current.label;
     document.getElementById('sort-label').textContent = SORTS.find((o) => o.id === this.sort)?.label || 'Recentes';
@@ -151,7 +163,7 @@ export class Library {
       h.textContent = title;
       nav.appendChild(h);
       for (const f of items) {
-        const n = this.books.filter(f.test).length;
+        const n = f.id === 'stats' ? 0 : this.books.filter(f.test).length;
         const b = document.createElement('button');
         b.className = 'side-item';
         b.setAttribute('aria-current', String(f.id === this.filter));
@@ -167,6 +179,7 @@ export class Library {
         nav.appendChild(b);
       }
     };
+    section('Você', [STATS]);
     section('Biblioteca', groups.slice(0, FILTERS.length));
     section('Formatos', groups.slice(FILTERS.length));
   }
@@ -222,6 +235,13 @@ export class Library {
       <span class="c-where">${pct}% lido · ${b.format.toUpperCase()}</span>
       <span class="bar"><i style="width:${pct}%"></i></span>`;
     info.querySelector('.c-title').textContent = b.title;
+    const g = bookGoalStatus(b);
+    if (g && g.state !== 'done') {
+      const line = document.createElement('span');
+      line.className = `c-goal ${g.state}`;
+      line.textContent = g.state === 'late' ? 'O prazo da meta passou' : `${g.label} · ${(g.perDay * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% por dia até ${new Date(g.until + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}`;
+      info.insertBefore(line, info.querySelector('.bar'));
+    }
     info.querySelector('.c-author').textContent = b.author || '';
     a.append(cover, info);
     a.addEventListener('click', () => this.onOpen(b));
@@ -263,13 +283,69 @@ export class Library {
     meta.querySelector('.book-title').textContent = b.title;
     meta.querySelector('.book-title').title = b.author ? `${b.title} — ${b.author}` : b.title;
     meta.querySelector('.book-author').textContent = b.author || b.format.toUpperCase();
+    const g = bookGoalStatus(b);
+    if (g && g.state !== 'done') {
+      const line = document.createElement('p');
+      line.className = `c-goal ${g.state}`;
+      line.textContent = g.state === 'late' ? 'O prazo da meta passou' : `${g.label} · ${(g.perDay * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% por dia`;
+      line.title = `Meta: terminar até ${new Date(g.until + 'T12:00').toLocaleDateString('pt-BR')}`;
+      meta.append(line);
+    }
 
     card.append(cover, kebab, meta);
     return card;
   }
 
+  async #renderStats() {
+    const stats = await api.getStats();
+    if (this.filter !== 'stats') return;
+    renderStats(document.getElementById('stats-view'), {
+      stats,
+      books: this.books,
+      onEditGoals: () => this.editGoals(stats.goals),
+      onBookGoal: (b) => this.bookGoal(b),
+      onOpen: (b) => this.onOpen(b),
+    });
+  }
+
+  async editGoals(goals) {
+    const v = await formDialog({
+      title: 'Metas de leitura',
+      fields: [
+        { name: 'dailyMinutes', label: 'Ler por dia', type: 'number', value: goals.dailyMinutes, min: 1, max: 600, suffix: 'min' },
+        { name: 'yearBooks', label: `Livros em ${new Date().getFullYear()}`, type: 'number', value: goals.yearBooks, min: 1, max: 1000, suffix: 'livros' },
+      ],
+      confirm: 'Salvar metas',
+    });
+    if (!v) return;
+    await api.setGoals({ dailyMinutes: Number(v.dailyMinutes), yearBooks: Number(v.yearBooks) });
+    this.render();
+    toast('Metas salvas.');
+  }
+
+  async bookGoal(b) {
+    const def = new Date(Date.now() + 30 * 86400000);
+    const v = await formDialog({
+      title: 'Meta para este livro',
+      body: `Terminar “${b.title}” até uma data. O Lume mostra quanto ler por dia para chegar lá.`,
+      fields: [{ name: 'until', label: 'Terminar até', type: 'date', value: b.goal?.until || today(def), min: today() }],
+      confirm: 'Salvar meta',
+      extra: b.goal ? { label: 'Remover meta', value: 'remove' } : null,
+    });
+    if (!v) return;
+    const goal = v.action === 'remove' ? null : { until: v.until, from: b.progress || 0, set: today() };
+    await api.update(b.id, { goal });
+    this.books = await api.list();
+    this.render();
+    toast(goal ? 'Meta salva.' : 'Meta removida.');
+  }
+
   #menu(anchor, b) {
-    const items = [{ label: 'Mudar capa…', icon: 'image', action: () => this.changeCover(b) }];
+    const items = [
+      { label: b.goal ? 'Mudar meta…' : 'Definir meta…', icon: 'target', action: () => this.bookGoal(b) },
+      'sep',
+      { label: 'Mudar capa…', icon: 'image', action: () => this.changeCover(b) },
+    ];
     if (b.coverCustom) items.push({ label: 'Usar capa original', icon: 'restore', action: () => this.resetCover(b) });
     items.push(
       { label: 'Renomear', icon: 'rename', action: () => this.rename(b) },

@@ -34,6 +34,9 @@ module.exports = async function selftest(win, { importFiles }) {
     }
     await shot('01-estante');
 
+    // ESTANTE_TEST_ONLY=leitura: só a parte de leitura e metas (sem simular mouse).
+    const only = process.env.ESTANTE_TEST_ONLY;
+    if (!only) {
     // Menu de 3 pontos
     await js(`document.querySelector('.kebab')?.click()`);
     await wait(300);
@@ -224,6 +227,53 @@ module.exports = async function selftest(win, { importFiles }) {
       await wait(800);
     }
     await shot('20-estante-final');
+
+    }
+    // Leitura: o que o leitor contou de verdade, depois dias de exemplo para a página.
+    const real = await js(`window.estante.getStats().then(s=>JSON.stringify(Object.values(s.days).reduce((a,d)=>({sec:a.sec+d.sec,pages:a.pages+d.pages}),{sec:0,pages:0})))`);
+    console.log('[selftest] leitura contada no teste:', real);
+    if (!only && !JSON.parse(real).pages) errors.push('páginas lidas não foram contadas');
+    await js(`(async()=>{
+      const ids=__estante.library.books.map(b=>b.id); const t=new Date();
+      const mins=[22,35,0,18,41,25,30,12,0,27,33,45,20,8];
+      for(let i=13;i>=1;i--){const d=new Date(t-i*864e5); const k=d.toISOString().slice(0,10); const m=mins[13-i]; if(!m) continue;
+        await window.estante.addStats(k, ids[i%ids.length], m*60, Math.round(m*(0.7+((i*37)%10)/20)));}
+      await window.estante.addStats(new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10), ids[0], 14*60, 11);
+      const b=__estante.library.books[0];
+      await window.estante.update(b.id,{goal:{until:new Date(Date.now()+12*864e5).toISOString().slice(0,10),from:0,set:new Date(Date.now()-5*864e5).toISOString().slice(0,10)}});
+      __estante.library.books=await window.estante.list();
+      __estante.library.filter='stats'; __estante.library.render();
+    })()`);
+    await wait(900);
+    const hero = await js(`[...document.querySelectorAll('.hero-value')].map(e=>e.textContent).join(' | ')`);
+    console.log('[selftest] destaque da Leitura:', hero);
+    if (!/h|min/.test(hero) || /—/.test(hero)) errors.push('números da Leitura vazios: ' + hero);
+    await shot('23-leitura');
+    await js(`document.getElementById('lib-scroll').scrollTop=9999`);
+    await wait(300);
+    await shot('24-leitura-ritmo');
+    await js(`window.estante.setTheme('dark')`);
+    await wait(600);
+    await js(`document.getElementById('lib-scroll').scrollTop=0`);
+    await shot('25-leitura-escuro');
+    await js(`window.estante.setTheme('light')`);
+    await js(`__estante.library.filter='all'; __estante.library.render()`);
+    await wait(400);
+    await shot('26-biblioteca-meta');
+
+    // Barrinha da meta no canto do leitor, e páginas contadas ao virar.
+    await js(`(()=>{const b=__estante.library.books.find(b=>b.format==='pdf')||__estante.library.books[0]; document.getElementById('library-view').hidden=true; return __estante.reader.open(b)})()`);
+    await wait(2500);
+    await js(`__estante.reader.tracker.turned(3)`);
+    const meter = await js(`(()=>{const m=document.getElementById('goal-meter'); return JSON.stringify({hidden:m.hidden, goal:m.style.getPropertyValue('--goal'), title:m.title})})()`);
+    console.log('[selftest] barrinha da meta:', meter);
+    if (JSON.parse(meter).hidden) errors.push('barrinha da meta não apareceu');
+    await shot('27-leitor-meta');
+    await js(`__estante.reader.close()`);
+    await wait(800);
+    const after = await js(`window.estante.getStats().then(s=>{const d=new Date(); const k=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10); return JSON.stringify(s.days[k])})`);
+    console.log('[selftest] hoje depois de fechar:', after.slice(0, 120));
+    if (JSON.parse(after).pages < 14) errors.push('páginas viradas não foram somadas ao fechar');
 
     // Modo escuro: biblioteca e EPUB com página escura.
     await js(`window.estante.setTheme('dark')`);

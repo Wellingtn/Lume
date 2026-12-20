@@ -6,6 +6,7 @@ import { InkLayer, strokeHit, round4, canvasScale } from './ink.js';
 import { NotesStore } from './notes-store.js';
 import { flipPage } from './flip.js';
 import { Ambient } from './ambient.js';
+import { Tracker } from './tracker.js';
 import { Minimap } from './minimap.js';
 
 const api = window.estante;
@@ -59,6 +60,15 @@ export class Reader {
     this.pending = null;
     this.minimap = new Minimap(this);
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.tracker = new Tracker({ onGoalReached: (m) => toast(`Meta de hoje cumprida: ${m} minutos de leitura.`) });
+    this.tracker.onProgress = (f, sec, goal) => {
+      const m = $('goal-meter');
+      m.hidden = false;
+      m.style.setProperty('--goal', (f * 100).toFixed(1) + '%');
+      m.classList.toggle('met', f >= 1);
+      m.setAttribute('aria-valuenow', String(Math.round(f * 100)));
+      m.title = f >= 1 ? `Meta de hoje cumprida: ${Math.floor(sec / 60)} min` : `Meta de hoje: ${Math.floor(sec / 60)} de ${goal / 60} min`;
+    };
     this.ambient = new Ambient({ view: this.view, prefs: this.prefs.light, onChange: () => this.#savePrefs() });
     this.#wireChrome();
     this.#wireStage();
@@ -85,6 +95,7 @@ export class Reader {
       this.double = saved?.double ?? this.stage.offsetWidth > 1050;
       await this.#layout(saved?.position ?? null);
       api.update(book.id, { lastOpened: Date.now() });
+      this.tracker.start(book.id);
     } catch (err) {
       console.error(err);
       toast('Não foi possível abrir este livro. O arquivo pode estar corrompido.');
@@ -97,7 +108,7 @@ export class Reader {
   }
 
   async close() {
-    await this.#saveNow();
+    await Promise.all([this.#saveNow(), this.tracker.stop()]);
     this.adapter?.destroy();
     this.adapter = null;
     this.bookEl.replaceChildren();
@@ -306,14 +317,14 @@ export class Reader {
           capture: (rect) => this.#capture(rect),
           navigate: async () => {
             const moved = await this.adapter[dir]();
-            if (moved) this.#afterNav();
+            if (moved) this.#afterTurn(dir);
             return moved;
           },
           newFace: () => this.#faceCanvas(dir),
           onStart: (ctl) => (this.flipCtl = ctl),
         });
       } else if (await this.adapter[dir]()) {
-        this.#afterNav();
+        this.#afterTurn(dir);
       }
     } catch (err) {
       console.error(err);
@@ -360,6 +371,11 @@ export class Reader {
     } finally {
       this.busy = false;
     }
+  }
+
+  #afterTurn(dir) {
+    if (dir === 'next') this.tracker.turned(this.double ? 2 : 1);
+    this.#afterNav();
   }
 
   #afterNav() {
@@ -892,9 +908,9 @@ export class Reader {
     if (!this.adapter || !this.store || !this.book) return;
     const data = { version: 1, position: this.adapter.position(), double: this.double, pages: this.store.serialize() };
     const progress = this.adapter.kind === 'epub' && !this.adapter.locationsReady ? undefined : this.adapter.progress();
-    await Promise.all([
-      api.saveNotes(this.book.id, data),
-      progress == null ? null : api.update(this.book.id, { progress: Math.round(progress * 1000) / 1000 }),
-    ]);
+    // Chegou ao fim: conta como livro lido (para a meta do ano).
+    const patch = progress == null ? null : { progress: Math.round(progress * 1000) / 1000 };
+    if (patch && progress >= 0.985 && !this.book.finishedAt) patch.finishedAt = this.book.finishedAt = Date.now();
+    await Promise.all([api.saveNotes(this.book.id, data), patch && api.update(this.book.id, patch)]);
   }
 }

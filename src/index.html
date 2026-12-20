@@ -30,6 +30,8 @@
         <button class="tb-btn icon-only" id="btn-add" title="Adicionar livros PDF ou EPUB" aria-label="Adicionar livros"><span class="ico" data-icon="plus"></span></button>
       </header>
       <div class="lib-scroll" id="lib-scroll">
+        <div class="stats" id="stats-view" hidden></div>
+        <div id="books-view">
         <section class="lib-sec" id="continue" aria-labelledby="continue-title" hidden>
           <h2 id="continue-title">Continuar lendo</h2>
           <div class="continue-row" id="continue-row"></div>
@@ -38,6 +40,7 @@
           <h2 id="grid-title">Todos os livros</h2>
           <div class="grid" id="shelf"></div>
         </section>
+        </div>
       </div>
     </main>
     <div class="drop-veil" id="drop-veil" aria-hidden="true">
@@ -112,6 +115,7 @@
     <footer class="reader-foot">
       <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição no livro">
       <p class="page-label" id="page-label"></p>
+      <div class="goal-meter" id="goal-meter" role="progressbar" aria-label="Meta de leitura de hoje" aria-valuemin="0" aria-valuemax="100" hidden><span class="gm-track"><i></i></span></div>
     </footer>
   </section>
 

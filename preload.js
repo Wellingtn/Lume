@@ -16,4 +16,7 @@ contextBridge.exposeInMainWorld('estante', {
   capture: (r) => ipcRenderer.invoke('window:capture', { x: r.x, y: r.y, width: r.width, height: r.height }),
   fullscreen: (on) => ipcRenderer.invoke('window:fullscreen', on),
   setTheme: (mode) => ipcRenderer.invoke('theme:set', mode),
+  getStats: () => ipcRenderer.invoke('stats:get'),
+  addStats: (day, bookId, sec, pages) => ipcRenderer.invoke('stats:add', day, bookId, sec, pages),
+  setGoals: (goals) => ipcRenderer.invoke('stats:setGoals', goals),
 });

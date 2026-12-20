@@ -7,6 +7,12 @@ const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 
 app.setName('Lume');
+// Autoteste: a janela pode ficar coberta por outras; sem isto o Chromium para de desenhá-la.
+if (process.argv.includes('--selftest')) {
+  app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+  app.commandLine.appendSwitch('disable-renderer-backgrounding');
+  app.commandLine.appendSwitch('disable-background-timer-throttling');
+}
 
 // O app se chamava Estante: quem já tem livros lá continua na mesma pasta.
 const APP_DIR = __dirname;
@@ -16,12 +22,14 @@ const USER_DIR = (() => {
   const legacy = path.join(base, 'Estante');
   return !fs.existsSync(lume) && fs.existsSync(legacy) ? legacy : lume;
 })();
-app.setPath('userData', USER_DIR);
+// Com ESTANTE_DATA (autoteste) o perfil também fica separado: preferências do usuário não interferem.
+app.setPath('userData', process.env.ESTANTE_DATA ? path.join(process.env.ESTANTE_DATA, 'perfil') : USER_DIR);
 const DATA_DIR = process.env.ESTANTE_DATA || USER_DIR;
 const BOOKS_DIR = path.join(DATA_DIR, 'books');
 const COVERS_DIR = path.join(DATA_DIR, 'covers');
 const NOTES_DIR = path.join(DATA_DIR, 'notes');
 const LIBRARY_FILE = path.join(DATA_DIR, 'library.json');
+const STATS_FILE = path.join(DATA_DIR, 'stats.json');
 const SUPPORTED = new Set(['.pdf', '.epub']);
 
 protocol.registerSchemesAsPrivileged([
@@ -45,13 +53,33 @@ function readLibrary() {
   }
 }
 
+let writeSeq = 0;
 async function writeJSON(file, data) {
-  const tmp = file + '.tmp';
+  const tmp = `${file}.${process.pid}.${++writeSeq}.tmp`;
   await fsp.writeFile(tmp, JSON.stringify(data, null, 2));
   await fsp.rename(tmp, file);
 }
 
 let library = [];
+
+/* Leitura: segundos e páginas por dia e por livro, mais as metas gerais.
+   { days: { 'AAAA-MM-DD': { sec, pages, books: { id: { sec, pages } } } }, goals: { dailyMinutes, yearBooks } } */
+const DEFAULT_GOALS = { dailyMinutes: 20, yearBooks: 12 };
+let stats = null;
+function loadStats() {
+  if (stats) return stats;
+  try {
+    stats = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8'));
+  } catch {
+    stats = {};
+  }
+  stats.days ||= {};
+  stats.goals = { ...DEFAULT_GOALS, ...(stats.goals || {}) };
+  return stats;
+}
+const saveStats = () => writeJSON(STATS_FILE, stats);
+const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+const clampInt = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0)));
 const saveLibrary = () => writeJSON(LIBRARY_FILE, library);
 const findBook = (id) => library.find((b) => b.id === id);
 
@@ -156,6 +184,33 @@ function createWindow() {
 /* ---------------- IPC ---------------- */
 
 function registerIpc() {
+  ipcMain.handle('stats:get', () => loadStats());
+
+  // Soma um trecho de leitura (o renderer manda a cada 30 s e ao fechar o livro).
+  ipcMain.handle('stats:add', async (_e, day, bookId, sec, pages) => {
+    const s = loadStats();
+    if (!isDay(day) || typeof bookId !== 'string') return s;
+    sec = clampInt(sec, 0, 3600);
+    pages = clampInt(pages, 0, 2000);
+    if (!sec && !pages) return s;
+    const d = (s.days[day] ||= { sec: 0, pages: 0, books: {} });
+    const b = (d.books[bookId] ||= { sec: 0, pages: 0 });
+    d.sec += sec;
+    d.pages += pages;
+    b.sec += sec;
+    b.pages += pages;
+    await saveStats();
+    return s;
+  });
+
+  ipcMain.handle('stats:setGoals', async (_e, goals) => {
+    const s = loadStats();
+    if (goals && 'dailyMinutes' in goals) s.goals.dailyMinutes = clampInt(goals.dailyMinutes, 1, 600);
+    if (goals && 'yearBooks' in goals) s.goals.yearBooks = clampInt(goals.yearBooks, 1, 1000);
+    await saveStats();
+    return s;
+  });
+
   ipcMain.handle('library:list', () =>
     [...library].sort((a, b) => (b.lastOpened || b.addedAt) - (a.lastOpened || a.addedAt)).map(withCoverUrl)
   );
@@ -176,7 +231,7 @@ function registerIpc() {
   ipcMain.handle('library:update', async (_e, id, patch) => {
     const b = findBook(id);
     if (!b) return null;
-    const allowed = ['title', 'author', 'progress', 'lastOpened'];
+    const allowed = ['title', 'author', 'progress', 'lastOpened', 'finishedAt', 'goal'];
     for (const k of allowed) if (k in patch) b[k] = patch[k];
     await saveLibrary();
     return withCoverUrl(b);
