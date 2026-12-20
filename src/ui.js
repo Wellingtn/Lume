@@ -23,7 +23,7 @@ export function closePopover() {
   openMenu = null;
 }
 
-/** items: [{ label, icon, action, danger }] ou 'sep' */
+/** items: [{ label, icon, action, danger, checked?, hint? }] ou 'sep' */
 export function popover(anchor, items) {
   const wasMine = openMenu?.anchor === anchor;
   closePopover();
@@ -38,10 +38,16 @@ export function popover(anchor, items) {
       continue;
     }
     const b = document.createElement('button');
-    b.setAttribute('role', 'menuitem');
+    b.setAttribute('role', it.checked == null ? 'menuitem' : 'menuitemradio');
+    if (it.checked != null) b.setAttribute('aria-checked', String(it.checked));
     if (it.danger) b.className = 'danger';
-    b.innerHTML = `${icon(it.icon, 18)}<span></span>`;
-    b.querySelector('span').textContent = it.label;
+    b.innerHTML = `${icon(it.icon, 18)}<span class="txt"><span></span></span>`;
+    b.querySelector('.txt span').textContent = it.label;
+    if (it.hint) {
+      const small = document.createElement('small');
+      small.textContent = it.hint;
+      b.querySelector('.txt').appendChild(small);
+    }
     b.addEventListener('click', () => {
       closePopover();
       it.action();

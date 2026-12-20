@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Próxima versão
+
+- Botão **Luz** no leitor, para ler à noite com pouca luz:
+  - **Leitura focada**: a tela toda escurece e um círculo de luz quente, como um abajur, segue o mouse. Tamanho e intensidade do escuro ficam na lateral (atalhos `A`, `[` e `]`).
+  - **Foco no livro**: desfoca e apaga o resto da tela; só o livro fica iluminado (atalho `F`). A barra e as ferramentas voltam ao passar o mouse.
+- A página virando com o abajur ligado não fica escurecida duas vezes.
+
 ## 1.0.1 — 2026-12-14
 
 - A animação de página virando agora também funciona com zoom (se estiver ativada).

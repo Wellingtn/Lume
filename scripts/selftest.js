@@ -175,6 +175,51 @@ module.exports = async function selftest(win, { importFiles }) {
       await wait(380);
       await shot(`15-${fmt}-uma-pagina-voltando`);
       await wait(1200);
+
+      // Luz da leitura: abajur seguindo o mouse, foto da virada sem o escuro, foco no livro.
+      await js(`__estante.reader.setDouble(true)`);
+      await wait(1500);
+      await js(`document.getElementById('btn-light').click()`);
+      await wait(250);
+      if (fmt === 'pdf') await shot('16-menu-luz');
+      await js(`document.querySelector('.popover [role=menuitemradio]:nth-child(2)').click()`);
+      const br = await js(`(()=>{const r=document.getElementById('book').getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}})()`);
+      const mx = Math.round(br.x + br.w * 0.3);
+      const my = Math.round(br.y + br.h * 0.4);
+      wc.sendInputEvent({ type: 'mouseMove', x: mx, y: my });
+      await wait(300);
+      const lamp = await js(`(()=>{const a=__estante.reader.ambient; return {on:a.isLamp, x:a.x, y:a.y, canvas:!document.querySelector('.lamp-dark').hidden}})()`);
+      console.log(`[selftest] abajur ${fmt}:`, JSON.stringify(lamp), 'mouse', mx, my);
+      if (!lamp.on || !lamp.canvas) errors.push(`${fmt}: abajur não ligou`);
+      if (Math.abs(lamp.x - mx) > 2 || Math.abs(lamp.y - my) > 2) errors.push(`${fmt}: a luz não seguiu o mouse`);
+      await shot(`16-${fmt}-abajur`);
+      // A foto tirada com o abajur, depois de limpa, tem que bater com a página sem abajur.
+      const diff = await js(`(async()=>{
+        const r=__estante.reader, a=r.ambient;
+        const b=document.getElementById('book').getBoundingClientRect();
+        const rect={x:b.x,y:b.y,width:b.width,height:b.height};
+        const lit=await a.capture(rect,(q)=>window.estante.capture(q));
+        a.setActive(false);
+        await new Promise(res=>setTimeout(res,250));
+        const plain=await window.estante.capture(rect);
+        a.setActive(true);
+        const px=async(u)=>{const i=new Image(); i.src=u; await i.decode(); const c=document.createElement('canvas'); c.width=i.naturalWidth; c.height=i.naturalHeight; const x=c.getContext('2d'); x.drawImage(i,0,0); return x.getImageData(0,0,c.width,c.height).data;};
+        const A=await px(lit), B=await px(plain);
+        let s=0,n=0; for(let k=0;k<Math.min(A.length,B.length);k+=4){s+=Math.abs(A[k]-B[k])+Math.abs(A[k+1]-B[k+1])+Math.abs(A[k+2]-B[k+2]);n+=3;}
+        return Math.round(s/n*10)/10;
+      })()`);
+      console.log(`[selftest] foto com abajur limpa ${fmt}: diferença média por canal = ${diff}`);
+      if (!(diff < 10)) errors.push(`${fmt}: foto da virada sai escurecida pelo abajur (${diff})`);
+      js(`__estante.reader.turn('next')`);
+      await wait(420);
+      await shot(`16b-${fmt}-abajur-virando`);
+      await wait(1200);
+      await js(`__estante.reader.ambient.setMode('focus')`);
+      await wait(700);
+      await shot(`17-${fmt}-foco-no-livro`);
+      await js(`__estante.reader.ambient.setMode('focus')`);
+      const off = await js(`__estante.reader.prefs.light.mode`);
+      if (off !== 'off') errors.push('luz não voltou ao normal');
       await js(`__estante.reader.close()`);
       await wait(800);
     }

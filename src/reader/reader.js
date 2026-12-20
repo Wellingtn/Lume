@@ -1,10 +1,11 @@
 import { fetchBook } from '../lib/pdf.js';
 import { icon } from '../icons.js';
-import { toast } from '../ui.js';
+import { toast, popover } from '../ui.js';
 import { PdfAdapter, EpubAdapter } from './adapters.js';
 import { InkLayer, strokeHit, round4, canvasScale } from './ink.js';
 import { NotesStore } from './notes-store.js';
 import { flipPage } from './flip.js';
+import { Ambient } from './ambient.js';
 import { Minimap } from './minimap.js';
 
 const api = window.estante;
@@ -26,6 +27,7 @@ const PREFS_KEY = 'estante.prefs';
 function loadPrefs() {
   const def = {
     anim: true,
+    light: { mode: 'off', size: 220, power: 0.82 },
     tools: {
       pen: { color: PEN_COLORS[0], size: 1 },
       line: { color: PEN_COLORS[1], size: 1 },
@@ -36,7 +38,7 @@ function loadPrefs() {
   };
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY));
-    return { ...def, ...p, tools: { ...def.tools, ...(p?.tools || {}) } };
+    return { ...def, ...p, light: { ...def.light, ...(p?.light || {}) }, tools: { ...def.tools, ...(p?.tools || {}) } };
   } catch {
     return def;
   }
@@ -57,6 +59,7 @@ export class Reader {
     this.pending = null;
     this.minimap = new Minimap(this);
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.ambient = new Ambient({ view: this.view, prefs: this.prefs.light, onChange: () => this.#savePrefs() });
     this.#wireChrome();
     this.#wireStage();
     this.#wireKeys();
@@ -68,6 +71,7 @@ export class Reader {
   async open(book) {
     this.book = book;
     this.view.hidden = false;
+    this.ambient.setActive(true);
     $('reader-loading').hidden = false;
     $('reader-title').textContent = book.title;
     this.zoom = 1;
@@ -102,6 +106,7 @@ export class Reader {
     this.minimap.snapshot = null;
     this.minimap.schedule(true);
     this.view.hidden = true;
+    this.ambient.setActive(false);
     this.onClose?.();
   }
 
@@ -237,7 +242,7 @@ export class Reader {
     if (this.adapter.kind === 'epub' && this.zoom <= 1.001 && z > 1.001) {
       const key = this.boxes.map((b) => b.key).join('/');
       const { x, y, width, height } = this.bookEl.getBoundingClientRect();
-      const url = await api.capture({ x, y, width, height }).catch(() => null);
+      const url = await this.#capture({ x, y, width, height }).catch(() => null);
       if (url) this.minimap.setSnapshot(key, url);
     }
     this.#applyZoom(z, anchor);
@@ -264,6 +269,11 @@ export class Reader {
   }
 
   /* ================================================================ navegação */
+
+  /** Foto da janela, sem o escuro do abajur. */
+  #capture(rect) {
+    return this.ambient.capture(rect, (r) => api.capture(r));
+  }
 
   get animOn() {
     return this.prefs.anim && !this.reducedMotion.matches;
@@ -292,7 +302,7 @@ export class Reader {
           double: this.double,
           dir,
           duration: this.pending ? 380 : 680,
-          capture: (rect) => api.capture(rect),
+          capture: (rect) => this.#capture(rect),
           navigate: async () => {
             const moved = await this.adapter[dir]();
             if (moved) this.#afterNav();
@@ -762,6 +772,7 @@ export class Reader {
     $('btn-zoom-out').addEventListener('click', () => this.zoomOut());
     $('btn-zoom-reset').addEventListener('click', () => this.zoomTo(1));
     $('btn-full').addEventListener('click', () => api.fullscreen());
+    $('btn-light').addEventListener('click', (e) => this.#lightMenu(e.currentTarget));
 
     const anim = $('chk-anim');
     anim.checked = this.prefs.anim;
@@ -792,6 +803,19 @@ export class Reader {
       await this.#jump(() => this.adapter.seek(Number(seek.value) / 1000));
       this.stage.focus({ preventScroll: true });
     });
+  }
+
+  #lightMenu(anchor) {
+    const mode = this.prefs.light.mode;
+    const pick = (m) => () => {
+      if (this.prefs.light.mode !== m) this.ambient.setMode(m === 'off' ? this.prefs.light.mode : m);
+      this.stage.focus({ preventScroll: true });
+    };
+    popover(anchor, [
+      { label: 'Luz normal', icon: 'sun', checked: mode === 'off', action: pick('off') },
+      { label: 'Leitura focada', hint: 'Abajur: a tela escurece e a luz segue o mouse (A)', icon: 'lamp', checked: mode === 'lamp', action: pick('lamp') },
+      { label: 'Foco no livro', hint: 'Desfoca o resto da tela (F)', icon: 'focus', checked: mode === 'focus', action: pick('focus') },
+    ]);
   }
 
   #wireKeys() {
@@ -835,6 +859,12 @@ export class Reader {
         this.zoomOut();
       } else if (k === '0') {
         this.zoomTo(1);
+      } else if (k.toLowerCase() === 'a' && !e.altKey) {
+        this.ambient.setMode('lamp');
+      } else if (k.toLowerCase() === 'f' && !e.altKey) {
+        this.ambient.setMode('focus');
+      } else if ((k === '[' || k === ']') && this.ambient.isLamp) {
+        this.ambient.setSize(this.prefs.light.size + (k === ']' ? 30 : -30));
       } else if (k.toLowerCase() === 'd') {
         this.setDouble(!this.double);
       } else if (TOOL_KEYS[k.toLowerCase()] && !e.altKey) {

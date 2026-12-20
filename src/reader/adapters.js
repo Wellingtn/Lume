@@ -253,6 +253,21 @@ export class EpubAdapter {
       a: { color: '#2c5a4f !important' },
       '::selection': { background: 'rgba(201,166,83,.35)' },
     });
+    // O mouse dentro do iframe não chega à janela: repassa a posição (o abajur segue).
+    this.rendition.hooks.content.register((contents) => {
+      const doc = contents.document;
+      doc.addEventListener(
+        'pointermove',
+        (e) => {
+          const fe = doc.defaultView?.frameElement;
+          if (!fe) return;
+          const r = fe.getBoundingClientRect();
+          const s = r.width / (fe.offsetWidth || r.width || 1);
+          window.dispatchEvent(new CustomEvent('estante:pointer', { detail: { x: r.left + e.clientX * s, y: r.top + e.clientY * s } }));
+        },
+        { passive: true }
+      );
+    });
     this.rendition.on('relocated', (loc) => {
       this.location = loc;
       const w = this.waiters;

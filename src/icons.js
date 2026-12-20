@@ -20,6 +20,9 @@ const P = {
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   rename: '<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  sun: '<circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  lamp: '<path d="M8.5 3.5h7L19 11H5z"/><path d="M12 11v8.5M8 20.5h8"/><path d="M9.5 14.5l-1 1.5M14.5 14.5l1 1.5" opacity=".55"/>',
+  focus: '<rect x="8.5" y="7" width="7" height="10" rx="1"/><path d="M3.5 8.5v-4h4M20.5 8.5v-4h-4M3.5 15.5v4h4M20.5 15.5v4h-4"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 006.5 23H20v-5"/>',
 };
 

@@ -71,6 +71,8 @@ Precisa de Node 18 ou mais novo. Para colocar no menu de aplicativos, com o logo
 | Zoom | `+` `−` `0`, `Ctrl`+rolagem; com zoom aparece o minimapa (clique/arraste nele para mover) |
 | Ferramentas | Navegar `V`, Caneta `P`, Marca-texto `H`, Riscar `L`, Borracha `E`, Post-it `N` |
 | Histórico | Desfazer `Ctrl+Z`, Refazer `Ctrl+Y`, Restaurar (traz de volta o que foi limpo), Limpar página |
+| Leitura focada (abajur) | botão **Luz** ou `A`: a tela escurece e só um círculo de luz segue o mouse; tamanho (`[` `]`) e escuro ajustáveis na lateral |
+| Foco no livro | botão **Luz** ou `F`: o resto da tela fica desfocado e apagado, só o livro fica iluminado |
 | Tela cheia | `F11` |
 | Voltar à estante | `Esc` |
 

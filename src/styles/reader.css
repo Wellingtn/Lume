@@ -337,6 +337,104 @@
 }
 
 @media (max-width: 900px) {
-  .switch span:last-child, .bar-btn.back span:last-child { display: none; }
+  .switch span:last-child, .bar-btn.back span:last-child, .bar-btn.light span:last-child { display: none; }
   .reader-bar { gap: 8px; }
+}
+
+/* ---------- luz da leitura ---------- */
+/* Abajur: canvas que multiplica a tela pela luz que chega em cada ponto. */
+.lamp-dark {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 40;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.lamp-dark[hidden], .lamp-panel[hidden] { display: none; }
+.reader.light-lamp .stage { cursor: none; }
+.reader.light-lamp .stage.tool-pen,
+.reader.light-lamp .stage.tool-highlighter,
+.reader.light-lamp .stage.tool-line { cursor: crosshair; }
+.reader.light-lamp .stage.tool-note { cursor: copy; }
+.reader.light-lamp .stage.tool-nav.zoomed { cursor: grab; }
+
+/* Ajustes do abajur, na lateral direita: quietos no escuro, nítidos ao passar o mouse. */
+.lamp-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 74px;
+  z-index: 41;
+  display: flex;
+  gap: 6px;
+  padding: 12px 8px 10px;
+  border-radius: 14px;
+  background: rgba(16, 17, 16, .82);
+  box-shadow: 0 0 0 1px rgba(231, 226, 212, .07), 0 16px 30px -12px rgba(0, 0, 0, .8);
+  color: var(--linho-fraco);
+  opacity: .5;
+  transition: opacity .25s;
+}
+.lamp-panel:hover, .lamp-panel:focus-within { opacity: 1; }
+.lamp-ctl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 52px;
+  cursor: pointer;
+}
+.lamp-range {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 22px;
+  height: 150px;
+  margin: 0;
+  accent-color: var(--dourado);
+  cursor: pointer;
+}
+.lamp-name { font-size: 11.5px; letter-spacing: .01em; }
+.lamp-ico { display: flex; align-items: center; justify-content: center; gap: 3px; height: 16px; }
+.lamp-ico.size i { display: block; border-radius: 50%; border: 1.5px solid currentColor; }
+.lamp-ico.size i:first-child { width: 7px; height: 7px; }
+.lamp-ico.size i:last-child { width: 14px; height: 14px; }
+.lamp-ico.power {
+  width: 16px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+/* Foco no livro: o resto da tela some no escuro e desfocado; volta ao passar o mouse. */
+.reader.light-focus .reader-bar,
+.reader.light-focus .tray,
+.reader.light-focus .reader-foot,
+.reader.light-focus .minimap {
+  filter: blur(3px) brightness(.38) saturate(.6);
+  transition: filter .45s var(--ease-out);
+}
+.reader.light-focus .reader-bar:hover, .reader.light-focus .reader-bar:focus-within,
+.reader.light-focus .tray:hover, .reader.light-focus .tray:focus-within,
+.reader.light-focus .reader-foot:hover, .reader.light-focus .reader-foot:focus-within,
+.reader.light-focus .minimap:hover {
+  filter: none;
+  transition-duration: .15s;
+}
+.reader.light-focus .stage {
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255, 236, 200, .07), transparent 70%),
+    #121413;
+  transition: background .45s;
+}
+.reader.light-focus .page-box:not(.empty) {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, .3),
+    0 0 0 1px rgba(255, 244, 222, .04),
+    0 0 90px 10px rgba(255, 232, 190, .07),
+    0 24px 50px -20px rgba(0, 0, 0, .9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader.light-focus .reader-bar, .reader.light-focus .tray,
+  .reader.light-focus .reader-foot, .reader.light-focus .minimap { transition: none; }
 }
