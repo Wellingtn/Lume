@@ -92,6 +92,13 @@ Enquanto você lê, a meta de hoje aparece só como uma barrinha no canto do rod
 
 A animação da página liga e desliga pelo ícone de livro virando no topo (e fica desligada se o sistema pedir menos movimento).
 
+## Atualização automática
+Sempre que abre, o Lume procura uma versão nova na página de releases do GitHub. Se houver, aparece um aviso com o que mudou:
+- **Windows (instalador), AppImage e .deb**: **Atualizar agora** baixa a versão nova; depois, **Reiniciar e atualizar** instala e abre de novo. No `.deb` o sistema pede a sua senha para instalar o pacote.
+- **Windows portátil**: o aviso leva à página de download.
+
+Sem internet, nada acontece; tenta de novo na próxima vez. Para testar sem publicar: `ESTANTE_UPDATE_URL=http://…` aponta para uma pasta com `latest-linux.yml` / `latest.yml` e os instaladores.
+
 ## Dados
 Ficam em `~/.config/Lume/` (quem usava a versão com o nome Estante continua em `~/.config/Estante/`, sem perder nada) (cópia dos livros, capas, anotações e `stats.json` com o tempo de leitura e as metas). Tudo fica no seu computador.
 

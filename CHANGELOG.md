@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Não lançado
+
+- **Atualização automática**: ao abrir, o Lume procura versão nova e mostra um aviso. No instalador do Windows, AppImage e .deb baixa e instala sozinho (com reinício); no portátil abre a página de download.
+
 ## 1.2.0 — 2026-12-20
 
 - **Leitura**: página nova com tempo total de leitura e tempo médio por página em destaque, metas (minutos por dia, livros no ano), sequência de dias, últimos 14 dias, gráfico de ritmo (minutos × páginas, comparado a um leitor típico) e números por livro.

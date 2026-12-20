@@ -1,4 +1,5 @@
 'use strict';
+const { setupUpdates } = require('./updates.js');
 const { app, BrowserWindow, ipcMain, dialog, protocol, net, Menu, nativeImage, nativeTheme } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -341,6 +342,12 @@ app.whenReady().then(() => {
 
   registerIpc();
   createWindow();
+
+  // Procura versão nova sempre que o app abre (um pouco depois, para não atrasar a abertura).
+  const updates = setupUpdates(() => win);
+  if (!process.argv.includes('--selftest')) {
+    win.webContents.once('did-finish-load', () => setTimeout(() => updates.check(), 2500));
+  }
 
   if (process.argv.includes('--selftest')) {
     require('./scripts/selftest.js')(win, { DATA_DIR, importFiles });

@@ -16,6 +16,15 @@ contextBridge.exposeInMainWorld('estante', {
   capture: (r) => ipcRenderer.invoke('window:capture', { x: r.x, y: r.y, width: r.width, height: r.height }),
   fullscreen: (on) => ipcRenderer.invoke('window:fullscreen', on),
   setTheme: (mode) => ipcRenderer.invoke('theme:set', mode),
+  // Atualização: o main avisa quando há versão nova; o pop-up pede para baixar e instalar.
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  openReleasePage: () => ipcRenderer.invoke('update:page'),
+  onUpdate: (fn) => {
+    for (const ch of ['update:available', 'update:progress', 'update:ready', 'update:error'])
+      ipcRenderer.on(ch, (_e, data) => fn(ch.slice(7), data));
+  },
   getStats: () => ipcRenderer.invoke('stats:get'),
   addStats: (day, bookId, sec, pages) => ipcRenderer.invoke('stats:add', day, bookId, sec, pages),
   setGoals: (goals) => ipcRenderer.invoke('stats:setGoals', goals),

@@ -3,6 +3,7 @@ import { Library, THEME_KEY } from './library.js';
 
 window.estante.setTheme(localStorage.getItem(THEME_KEY) || 'system');
 import { Reader } from './reader/reader.js';
+import { setupUpdatePopup } from './update.js';
 
 hydrateIcons();
 
@@ -27,6 +28,7 @@ window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => e.preventDefault());
 
 library.refresh();
+setupUpdatePopup();
 
 // Gancho usado só pelo autoteste (npm run selftest).
 window.__estante = { library, reader };

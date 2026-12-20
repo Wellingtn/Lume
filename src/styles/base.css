@@ -226,3 +226,17 @@ button {
 .modal .field + .actions { margin-top: 20px; }
 .modal .actions .spacer { flex: 1; }
 .btn.danger-text { color: var(--red); min-width: 0; box-shadow: none; padding-left: 4px; padding-right: 4px; }
+
+/* ---------- pop-up de atualização ---------- */
+.update-dlg { padding: 22px 20px 18px; width: min(400px, calc(100vw - 40px)); }
+.update-dlg h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.update-dlg p { margin: 0 0 16px; color: var(--text-2); }
+.update-dlg .upd-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.update-dlg .upd-head p { margin: 0; }
+.upd-logo { width: 48px; height: 48px; flex: none; }
+.upd-ver { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.upd-notes { margin: 0 0 18px; padding-left: 18px; color: var(--text); font-size: 13px; line-height: 1.5; }
+.upd-notes li + li { margin-top: 3px; }
+.upd-bar { height: 6px; border-radius: 3px; background: var(--fill-2); overflow: hidden; margin: -8px 0 18px; }
+.upd-bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 3px; transition: width .3s ease; }
+@media (prefers-reduced-motion: reduce) { .upd-bar i { transition: none; } }

@@ -26,10 +26,10 @@ jobs:
         include:
           - os: windows-latest
             target: --win nsis portable --x64
-            files: dist/*.exe
+            files: dist/*.exe dist/*.exe.blockmap dist/latest.yml
           - os: ubuntu-latest
             target: --linux deb AppImage
-            files: dist/*.deb dist/*.AppImage
+            files: dist/*.deb dist/*.AppImage dist/latest-linux.yml
     runs-on: ${{ matrix.os }}
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
