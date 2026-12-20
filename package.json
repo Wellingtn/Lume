@@ -27,7 +27,7 @@
     "name": "Lume",
     "email": "lume@localhost"
   },
-  "homepage": "https://github.com/Wellingtn/estante",
+  "homepage": "https://github.com/Wellingtn/Lume",
   "build": {
     "appId": "app.lume.leitor",
     "productName": "Lume",

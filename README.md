@@ -4,11 +4,11 @@
 
 Leitor de livros **PDF** e **EPUB** para Windows e Linux, com anotações e página virando.
 
-**[⬇ Baixar a última versão (Windows, .deb e AppImage)](https://github.com/Wellingtn/estante/releases/latest)**
+**[⬇ Baixar a última versão (Windows, .deb e AppImage)](https://github.com/Wellingtn/Lume/releases/latest)**
 
 ## Instalar no Windows
 
-Na [página de releases](https://github.com/Wellingtn/estante/releases/latest), baixe:
+Na [página de releases](https://github.com/Wellingtn/Lume/releases/latest), baixe:
 - `Lume-Setup-<versão>.exe` — instalador (cria atalho no menu Iniciar e na área de trabalho);
 - ou `Lume-<versão>-portatil.exe` — abre direto, sem instalar.
 
@@ -16,7 +16,7 @@ O Windows pode mostrar "O Windows protegeu o computador" porque o app não tem a
 
 ## Instalar no Linux (Ubuntu, Debian, Pop!_OS, Mint)
 
-Baixe o `.deb` na [página de releases](https://github.com/Wellingtn/estante/releases/latest) (ou gere você mesmo, veja abaixo) e instale:
+Baixe o `.deb` na [página de releases](https://github.com/Wellingtn/Lume/releases/latest) (ou gere você mesmo, veja abaixo) e instale:
 
 ```bash
 sudo apt install ./lume_1.2.0_amd64.deb
