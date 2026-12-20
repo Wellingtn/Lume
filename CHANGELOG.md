@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## Não lançado
+## 1.3.0 — 2026-12-20
 
 - **Atualização automática**: ao abrir, o Lume procura versão nova e mostra um aviso. No instalador do Windows, AppImage e .deb baixa e instala sozinho (com reinício); no portátil abre a página de download.
 

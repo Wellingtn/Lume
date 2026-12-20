@@ -1,7 +1,7 @@
 {
   "name": "lume",
   "productName": "Lume",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Leitor de livros PDF e EPUB para Linux e Windows, com anotações e virada de página animada.",
   "main": "main.js",
   "scripts": {
